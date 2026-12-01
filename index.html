@@ -102,6 +102,7 @@
     background:linear-gradient(150deg,var(--c1),var(--c2));
     box-shadow:0 6px 14px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.18);
     cursor:pointer; padding:0;
+    container-type:inline-size;
     transition:transform .18s ease, filter .3s ease, box-shadow .3s ease;
   }
   .gift::before,.gift::after{
@@ -111,19 +112,13 @@
   .gift::after{ top:42%; left:0; right:0; height:16%; }
   .gift .bow{
     position:absolute; z-index:2;
-    top:-14%; left:50%; width:50%; height:26%;
+    top:-17%; left:50%; width:56%;
     transform:translateX(-50%);
-    background:radial-gradient(circle at 50% 72%, var(--rib) 0 17%, transparent 18%);
+    color:var(--rib);
     pointer-events:none;
+    filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));
   }
-  .gift .bow::before,.gift .bow::after{
-    content:""; position:absolute; top:6%; width:46%; height:90%;
-    border:max(2.5px,.9vw) solid var(--rib);
-    border-radius:50%;
-    background:rgba(0,0,0,.08);
-  }
-  .gift .bow::before{ left:0; transform:rotate(-24deg); }
-  .gift .bow::after{ right:0; transform:rotate(24deg); }
+  .gift .bow svg{ display:block; width:100%; height:auto; overflow:visible; }
   .gift .num{
     position:absolute; z-index:3;
     left:50%; top:50%; transform:translate(-50%,-50%);
@@ -132,11 +127,13 @@
     display:flex; align-items:center; justify-content:center;
     font-family:'Cinzel',serif; font-weight:700;
     font-size:clamp(11px,3.4vw,17px);
+    font-size:22cqw;
     box-shadow:0 1px 5px rgba(0,0,0,.35);
   }
   .gift .badge{
     position:absolute; z-index:4; right:-6%; bottom:-6%;
     font-size:clamp(10px,3vw,14px); line-height:1;
+    font-size:13cqw;
     display:none;
   }
   .gift:hover{ transform:translateY(-3px) scale(1.04); }
@@ -445,7 +442,18 @@
     b.style.setProperty('--c1', pc[0]);
     b.style.setProperty('--c2', pc[1]);
     b.style.setProperty('--rib', RIBBONS[(n-1)%RIBBONS.length]);
-    b.innerHTML = '<span class="bow"></span><span class="num">'+n+'</span><span class="badge"></span>';
+    const BOW_SVG = '<svg viewBox="0 0 100 58" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<g fill="currentColor">' +
+        '<path d="M50,42 C32,58 3,54 4,28 C5,6 34,2 50,42 Z"/>' +
+        '<path d="M50,42 C68,58 97,54 96,28 C95,6 66,2 50,42 Z"/>' +
+      '</g>' +
+      '<g fill="rgba(0,0,0,.2)">' +
+        '<path d="M46,38 C34,48 16,46 16,30 C17,17 34,14 46,38 Z"/>' +
+        '<path d="M54,38 C66,48 84,46 84,30 C83,17 66,14 54,38 Z"/>' +
+      '</g>' +
+      '<circle cx="50" cy="40" r="9" fill="currentColor" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/>' +
+    '</svg>';
+    b.innerHTML = '<span class="bow">'+BOW_SVG+'</span><span class="num">'+n+'</span><span class="badge"></span>';
     b.addEventListener('click', () => onGift(n, b));
     grid.appendChild(b);
     gifts.push(b);
@@ -579,5 +587,7 @@
   window.addEventListener('keydown', e => { if(e.key === 'Escape') closeCard(); });
 </script>
 
+</body>
+</html>
 </body>
 </html>
