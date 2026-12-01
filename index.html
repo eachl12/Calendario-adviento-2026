@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendario de Adviento 💜</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cinzel:wght@400;500;600;700&family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night-top:#160a2e;
+    --night-mid:#2d1457;
+    --night-low:#4a2080;
+    --gold:#ffd27a;
+    --gold-soft:#d4af6a;
+    --lav:#e6d6ff;
+    --pink:#ff9fc8;
+    --parchment:#f6f1e2;
+    --parchment-edge:#ded1ac;
+    --ink:#3a2f22;
+    --wine:#7a5230;
+    --deep:#3b1c6e;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  html,body{
+    margin:0; padding:0;
+    min-height:100%;
+    background:linear-gradient(180deg,var(--night-top) 0%,var(--night-mid) 55%,var(--night-low) 100%);
+    background-attachment:fixed;
+    font-family:'EB Garamond',serif;
+    color:#fff;
+  }
+  body{ overflow-x:hidden; }
+
+  /* ===== fondo: estrellas y nieve ===== */
+  .sky{ position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+  .star{
+    position:absolute; background:#fff; border-radius:50%;
+    box-shadow:0 0 4px 1px rgba(255,255,255,.6);
+    animation:twinkle ease-in-out infinite;
+  }
+  @keyframes twinkle{
+    0%,100%{ opacity:var(--min-o,.2); transform:scale(1); }
+    50%{ opacity:var(--max-o,.9); transform:scale(1.4); }
+  }
+  .flake{
+    position:absolute; top:-6vh;
+    color:#fff; opacity:.8;
+    animation:snowFall linear infinite;
+    will-change:transform;
+  }
+  @keyframes snowFall{
+    0%{ transform:translateY(0) translateX(0) rotate(0deg); opacity:0; }
+    10%{ opacity:var(--o,.7); }
+    90%{ opacity:var(--o,.7); }
+    100%{ transform:translateY(110vh) translateX(var(--dx,30px)) rotate(180deg); opacity:0; }
+  }
+
+  /* ===== página ===== */
+  .page{
+    position:relative; z-index:2;
+    max-width:520px; margin:0 auto;
+    padding:30px 16px 50px;
+    text-align:center;
+  }
+  .kicker{
+    font-family:'Cinzel',serif; font-size:13px; letter-spacing:5px;
+    text-transform:uppercase; color:var(--gold); opacity:.9;
+  }
+  h1{
+    font-family:'Cinzel',serif; font-weight:600;
+    font-size:clamp(26px,7vw,36px);
+    letter-spacing:2px; margin:10px 0 4px;
+    color:#fff; text-shadow:0 2px 18px rgba(180,120,255,.6);
+  }
+  .sub{
+    font-family:'Cormorant Garamond',serif; font-style:italic;
+    font-size:19px; color:var(--lav);
+  }
+  .status{
+    display:inline-block; margin:18px auto 22px;
+    padding:8px 20px; max-width:100%;
+    background:rgba(20,8,40,.6);
+    border:1px solid rgba(255,210,122,.35);
+    border-radius:18px;
+    font-family:'Cormorant Garamond',serif; font-style:italic;
+    font-size:17px; color:#ffe9c0; line-height:1.4;
+  }
+
+  /* ===== regalitos ===== */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:clamp(10px,3vw,18px) clamp(8px,2.4vw,14px);
+    padding:14px 4px 6px;
+  }
+  .gift{
+    position:relative;
+    aspect-ratio:1;
+    border:none; border-radius:12%;
+    background:linear-gradient(150deg,var(--c1),var(--c2));
+    box-shadow:0 6px 14px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.18);
+    cursor:pointer; padding:0;
+    transition:transform .18s ease, filter .3s ease, box-shadow .3s ease;
+  }
+  .gift::before,.gift::after{
+    content:""; position:absolute; background:var(--rib); opacity:.92;
+  }
+  .gift::before{ left:42%; top:0; bottom:0; width:16%; }
+  .gift::after{ top:42%; left:0; right:0; height:16%; }
+  .gift .bow{
+    position:absolute; z-index:2;
+    top:-14%; left:50%; width:50%; height:26%;
+    transform:translateX(-50%);
+    background:radial-gradient(circle at 50% 72%, var(--rib) 0 17%, transparent 18%);
+    pointer-events:none;
+  }
+  .gift .bow::before,.gift .bow::after{
+    content:""; position:absolute; top:6%; width:46%; height:90%;
+    border:max(2.5px,.9vw) solid var(--rib);
+    border-radius:50%;
+    background:rgba(0,0,0,.08);
+  }
+  .gift .bow::before{ left:0; transform:rotate(-24deg); }
+  .gift .bow::after{ right:0; transform:rotate(24deg); }
+  .gift .num{
+    position:absolute; z-index:3;
+    left:50%; top:50%; transform:translate(-50%,-50%);
+    width:48%; aspect-ratio:1; border-radius:50%;
+    background:var(--parchment); color:var(--deep);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Cinzel',serif; font-weight:700;
+    font-size:clamp(11px,3.4vw,17px);
+    box-shadow:0 1px 5px rgba(0,0,0,.35);
+  }
+  .gift .badge{
+    position:absolute; z-index:4; right:-6%; bottom:-6%;
+    font-size:clamp(10px,3vw,14px); line-height:1;
+    display:none;
+  }
+  .gift:hover{ transform:translateY(-3px) scale(1.04); }
+  .gift:active{ transform:scale(.96); }
+
+  .gift.locked{
+    filter:saturate(.35) brightness(.7);
+    cursor:not-allowed;
+  }
+  .gift.locked:hover{ transform:none; }
+  .gift.locked .badge{ display:block; }
+  .gift.locked .badge::before{ content:"🔒"; }
+
+  .gift.today{
+    animation:todayGlow 1.8s ease-in-out infinite;
+  }
+  @keyframes todayGlow{
+    0%,100%{ box-shadow:0 6px 14px rgba(0,0,0,.35), 0 0 0 0 rgba(255,210,122,.0), 0 0 14px 2px rgba(255,210,122,.45); }
+    50%{ box-shadow:0 6px 14px rgba(0,0,0,.35), 0 0 0 3px rgba(255,210,122,.55), 0 0 26px 8px rgba(255,210,122,.7); }
+  }
+  .gift.today:not(.seen) .badge{ display:block; }
+  .gift.today:not(.seen) .badge::before{ content:"✨"; }
+  .gift.seen .badge{ display:block; }
+  .gift.seen .badge::before{ content:"💜"; }
+  .gift.shake{ animation:shake .45s ease; }
+  @keyframes shake{
+    0%,100%{ transform:translateX(0); }
+    20%{ transform:translateX(-5px) rotate(-2deg); }
+    40%{ transform:translateX(5px) rotate(2deg); }
+    60%{ transform:translateX(-4px); }
+    80%{ transform:translateX(3px); }
+  }
+
+  .foot{
+    margin-top:24px;
+    font-family:'Cormorant Garamond',serif; font-style:italic;
+    font-size:15px; color:var(--lav); opacity:.8; line-height:1.5;
+  }
+
+  .toast{
+    position:fixed; left:50%; bottom:6vh; z-index:30;
+    transform:translateX(-50%) translateY(20px);
+    background:rgba(20,8,40,.92);
+    border:1px solid rgba(255,210,122,.4);
+    color:#ffe9c0; padding:10px 20px; border-radius:18px;
+    font-family:'Cormorant Garamond',serif; font-style:italic; font-size:17px;
+    text-align:center; max-width:86vw;
+    opacity:0; pointer-events:none;
+    transition:opacity .3s ease, transform .3s ease;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* ===== tarjeta de cada día ===== */
+  .overlay{
+    position:fixed; inset:0; z-index:40;
+    background:rgba(10,4,24,.72);
+    display:flex; align-items:center; justify-content:center;
+    padding:4vh 0;
+    opacity:0; pointer-events:none;
+    transition:opacity .35s ease;
+  }
+  .overlay.show{ opacity:1; pointer-events:auto; }
+
+  .card{
+    position:relative;
+    width:min(640px,94vw); max-height:92vh;
+    background:
+      radial-gradient(ellipse at top left, rgba(180,150,60,.10), transparent 55%),
+      var(--parchment);
+    color:var(--ink);
+    border-radius:4px;
+    box-shadow:0 30px 80px rgba(0,0,0,.55), 0 0 0 1px var(--parchment-edge);
+    display:flex; flex-direction:column; overflow:hidden;
+    transform:scale(.96);
+    transition:transform .4s cubic-bezier(.2,.7,.3,1.1);
+  }
+  .overlay.show .card{ transform:scale(1); }
+  .card::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background-image:repeating-linear-gradient(0deg,transparent,transparent 33px,rgba(122,90,48,.06) 34px);
+    opacity:.5;
+  }
+  .card-head{
+    flex-shrink:0; padding:30px 36px 10px; text-align:center;
+    border-bottom:1px solid rgba(122,90,48,.18);
+    position:relative; z-index:2;
+  }
+  .card-day{
+    font-family:'Cinzel',serif; font-size:13px; letter-spacing:4px;
+    text-transform:uppercase; color:var(--wine); opacity:.8;
+  }
+  .card-title{
+    font-family:'Cinzel',serif; font-size:24px; color:var(--wine);
+    margin-top:8px; letter-spacing:1px;
+  }
+  .card-title:empty{ display:none; }
+  .card-body{
+    flex:1; overflow-y:auto; padding:18px 40px 32px;
+    position:relative; z-index:2;
+    scrollbar-width:thin; scrollbar-color:var(--gold-soft) transparent;
+  }
+  .card-body::-webkit-scrollbar{ width:6px; }
+  .card-body::-webkit-scrollbar-thumb{ background:var(--parchment-edge); border-radius:4px; }
+  .card-text{
+    font-family:'Cormorant Garamond',serif;
+    font-size:21px; line-height:1.75;
+  }
+  .card-text p{ margin:0 0 18px; }
+  .card-text.frase p{
+    font-style:italic; font-size:24px; text-align:center; line-height:1.6;
+    border-left:3px solid var(--gold-soft); padding-left:16px; text-align:left;
+  }
+  .card-audio{ width:100%; margin:6px 0 18px; }
+  .vale{
+    border:2px dashed var(--wine); border-radius:10px;
+    padding:18px 16px; margin:4px 0 16px; text-align:center;
+    background:rgba(255,250,235,.7);
+  }
+  .vale .stamp{
+    font-family:'Cinzel',serif; letter-spacing:6px; font-size:13px;
+    color:var(--wine); opacity:.8; margin-bottom:8px;
+  }
+  .vale .vale-text{ font-size:22px; line-height:1.5; }
+  .vale-note{
+    font-style:italic; font-size:17px; text-align:center; opacity:.8; margin-top:6px;
+  }
+  .close{
+    position:absolute; top:10px; right:14px; z-index:5;
+    background:none; border:none; cursor:pointer;
+    font-family:'Cormorant Garamond',serif; font-style:italic;
+    font-size:15px; color:var(--gold-soft); opacity:.85;
+  }
+  .close:hover{ opacity:1; }
+
+  @media (max-width:480px){
+    .card-head{ padding:26px 22px 8px; }
+    .card-body{ padding:14px 24px 26px; }
+    .card-text{ font-size:18px; }
+    .card-text.frase p{ font-size:21px; }
+    .card-title{ font-size:20px; }
+    .status{ font-size:16px; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .star,.flake,.gift.today{ animation:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sky" id="sky"></div>
+
+<div class="page">
+  <div class="kicker">Diciembre 2026</div>
+  <h1>Calendario de Adviento</h1>
+  <div class="sub">para mi princesita linda 💜👑</div>
+
+  <div class="status" id="status">…</div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="foot">
+    Espero le guste mami, te amo 💗♾️💕👑💘❤️‍🩹
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <button class="close" id="closeBtn">cerrar ✕</button>
+    <div class="card-head">
+      <div class="card-day" id="cardDay"></div>
+      <div class="card-title" id="cardTitle"></div>
+    </div>
+    <div class="card-body">
+      <div id="cardMedia"></div>
+      <div class="card-text" id="cardText"></div>
+      <div id="cardExtra"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* =====================================================
+     CONFIGURACIÓN
+     - Las casillas se abren a las 12:00 am, hora de Guatemala.
+     - Para probar sin esperar, abre el archivo con ?fecha=2026-12-10
+       (simula esa fecha). Sin eso usa la fecha real.
+  ===================================================== */
+  const YEAR = 2026, MONTH = 12, TOTAL = 25;
+  const TZ = 'America/Guatemala';
+
+  /* =====================================================
+     CONTENIDO DE CADA DÍA
+     type: carta | frase | cancion | voz | reto | vale | juego
+     Campos: title, paragraphs[], audio (ruta del mp3), note
+     Para vales: type:'vale', title, paragraphs:[ "texto del vale" ]
+     Los días sin llenar muestran "sorpresa en preparación".
+  ===================================================== */
+  const DAYS = {
+    1: {
+      type: 'carta',
+      title: 'Primera casilla',
+      paragraphs: [
+        'Hola, mucho gusto otra vez JAJJAJAJA un poquito distinto.',
+        'Sabe vi esto y me dieron ganas de hacerselo tambien, espero le guste, y espero vea todo, los dias se van a desbloquear siempre a las 12 o sea cuando sea el mero dia se entiende? JAJAJAJA, te amo mi niña, te extraño mucho y pues gracias, gracias por estar a pesar de todo, y pues ojala pueda verte pronto, cada dia va a ser algo distinto, no solo texto JAJAJAJAJ le aviso para q no diga ayyy q cansado leer todos los dias JAJAJJAJAJA pero hoy tenia q ser asi para explicarselo JAKJAKAJ,',
+        'te amoooooo al infinitooo y mas alla de aqui a la luna a pasitos de tortuga, de aqui a la luna a pasitos de enupi, deaqui al sol a pasitos de caracol y aunque el mundo deje de existir, en ese agujero negro siempre va a vivir mi amor por usted mi princesita perfecta mi niña bonita mi flaquita mi bella durmiente mi jessie mi sally mi tinkerbell mi lorraine mi hilito rojo mi paz mii todo, y si Diosito y usted me lo permitennnn la mamá de nuestros hijos y mi esposa, o tambien dicho, mi ameri 💗💕❤️‍🩹👑💘♾️💓💝'
+      ]
+    }
+    /* 2: { type:'frase', paragraphs:['...'] },
+       3: { type:'cancion', title:'Nombre', paragraphs:['por qué esta canción'], audio:'cancion3.mp3' },
+       ... */
+  };
+
+  const TYPE_LABEL = {
+    carta:'Carta', frase:'Frase', cancion:'Canción', voz:'Nota de voz',
+    reto:'Reto tierno', vale:'Vale', juego:'Juego', pendiente:'Sorpresa'
+  };
+
+  /* =====================================================
+     HORA DE GUATEMALA (sin horario de verano, UTC-6)
+  ===================================================== */
+  const fmt = new Intl.DateTimeFormat('en-CA', {
+    timeZone: TZ, year:'numeric', month:'2-digit', day:'2-digit',
+    hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23'
+  });
+  function gtNow(){
+    const p = {};
+    fmt.formatToParts(new Date()).forEach(x => { p[x.type] = x.value; });
+    let y = +p.year, m = +p.month, d = +p.day;
+    const sim = new URLSearchParams(location.search).get('fecha');
+    if(sim && /^\d{4}-\d{2}-\d{2}$/.test(sim)){
+      y = +sim.slice(0,4); m = +sim.slice(5,7); d = +sim.slice(8,10);
+    }
+    return { y, m, d, h:+p.hour, mi:+p.minute, s:+p.second };
+  }
+  const dateKey = t => t.y*10000 + t.m*100 + t.d;
+  const unlockKey = n => YEAR*10000 + MONTH*100 + n;
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function untilMidnight(t){
+    let secs = 86400 - (t.h*3600 + t.mi*60 + t.s);
+    const h = Math.floor(secs/3600), m = Math.floor((secs%3600)/60), s = secs%60;
+    return pad(h)+':'+pad(m)+':'+pad(s);
+  }
+
+  /* =====================================================
+     VISTOS (para marcar con 💜 los que ya abrió)
+  ===================================================== */
+  let seen = {};
+  try{ seen = JSON.parse(localStorage.getItem('adviento_seen') || '{}'); }catch(e){ seen = {}; }
+  function markSeen(n){
+    seen[n] = true;
+    try{ localStorage.setItem('adviento_seen', JSON.stringify(seen)); }catch(e){}
+  }
+
+  /* =====================================================
+     FONDO: estrellas y copos
+  ===================================================== */
+  function rand(a,b){ return Math.random()*(b-a)+a; }
+  const sky = document.getElementById('sky');
+  for(let i=0;i<60;i++){
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = rand(1.2,2.8);
+    s.style.width = size+'px'; s.style.height = size+'px';
+    s.style.left = rand(0,100)+'%'; s.style.top = rand(0,100)+'%';
+    s.style.animationDuration = rand(2,5)+'s';
+    s.style.animationDelay = '-'+rand(0,5)+'s';
+    s.style.setProperty('--min-o', rand(.15,.3));
+    s.style.setProperty('--max-o', rand(.6,.95));
+    sky.appendChild(s);
+  }
+  const FLAKES = ['❄','❅','✦','💜'];
+  for(let i=0;i<26;i++){
+    const f = document.createElement('div');
+    f.className = 'flake';
+    f.textContent = FLAKES[Math.floor(Math.random()*FLAKES.length)];
+    f.style.left = rand(0,100)+'%';
+    f.style.fontSize = rand(10,20)+'px';
+    f.style.animationDuration = rand(10,22)+'s';
+    f.style.animationDelay = '-'+rand(0,22)+'s';
+    f.style.setProperty('--dx', rand(-60,60)+'px');
+    f.style.setProperty('--o', rand(.35,.8));
+    sky.appendChild(f);
+  }
+
+  /* =====================================================
+     REGALITOS
+  ===================================================== */
+  const PURPLES = [
+    ['#8a4fd1','#5a2d91'],
+    ['#7b3fb8','#4a2480'],
+    ['#a35fe0','#6a35a8'],
+    ['#6d3aa8','#412070'],
+    ['#9a58c9','#63308f']
+  ];
+  const RIBBONS = ['#ffd27a','#ff9fc8','#e6d6ff'];
+  const grid = document.getElementById('grid');
+  const gifts = [];
+  for(let n=1;n<=TOTAL;n++){
+    const b = document.createElement('button');
+    b.className = 'gift locked';
+    b.type = 'button';
+    b.setAttribute('aria-label','Casilla '+n);
+    const pc = PURPLES[(n-1)%PURPLES.length];
+    b.style.setProperty('--c1', pc[0]);
+    b.style.setProperty('--c2', pc[1]);
+    b.style.setProperty('--rib', RIBBONS[(n-1)%RIBBONS.length]);
+    b.innerHTML = '<span class="bow"></span><span class="num">'+n+'</span><span class="badge"></span>';
+    b.addEventListener('click', () => onGift(n, b));
+    grid.appendChild(b);
+    gifts.push(b);
+  }
+
+  /* =====================================================
+     ESTADO (se actualiza cada segundo)
+  ===================================================== */
+  const statusEl = document.getElementById('status');
+  function refresh(){
+    const t = gtNow();
+    const key = dateKey(t);
+    gifts.forEach((b,i) => {
+      const n = i+1;
+      const unlocked = key >= unlockKey(n);
+      const isToday = key === unlockKey(n);
+      b.classList.toggle('locked', !unlocked);
+      b.classList.toggle('today', isToday);
+      b.classList.toggle('seen', unlocked && !!seen[n]);
+    });
+
+    if(key < unlockKey(1)){
+      const daysUntil = Math.round((Date.UTC(YEAR,MONTH-1,1) - Date.UTC(t.y,t.m-1,t.d))/86400000);
+      statusEl.textContent = daysUntil === 1
+        ? 'Falta '+untilMidnight(t)+' para abrir la primera casilla 🎁'
+        : 'La primera casilla se abre el 1 de diciembre a las 12 am 🎁';
+    }else if(key < unlockKey(TOTAL)){
+      const today = key - YEAR*10000 - MONTH*100;
+      statusEl.textContent = 'Hoy se abrió la casilla '+today+' ✨ · la siguiente en '+untilMidnight(t);
+    }else if(key === unlockKey(TOTAL)){
+      statusEl.textContent = 'Hoy se abrió la última casilla 💜';
+    }else{
+      statusEl.textContent = 'Ya se abrieron las 25 casillas 💜 puedes volver a verlas cuando quieras';
+    }
+  }
+  refresh();
+  setInterval(refresh, 1000);
+
+  /* =====================================================
+     TOAST
+  ===================================================== */
+  const toast = document.getElementById('toast');
+  let toastTimer = null;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+  }
+
+  /* =====================================================
+     ABRIR UNA CASILLA
+  ===================================================== */
+  const overlay = document.getElementById('overlay');
+  const cardDay = document.getElementById('cardDay');
+  const cardTitle = document.getElementById('cardTitle');
+  const cardMedia = document.getElementById('cardMedia');
+  const cardText = document.getElementById('cardText');
+  const cardExtra = document.getElementById('cardExtra');
+
+  function onGift(n, el){
+    const key = dateKey(gtNow());
+    if(key < unlockKey(n)){
+      el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+      showToast('Esta casilla se abre el '+n+' de diciembre a las 12 am 💜');
+      return;
+    }
+    openCard(n);
+  }
+
+  function openCard(n){
+    const d = DAYS[n] || { type:'pendiente', title:'', paragraphs:['Esta sorpresa se está preparando con mucho cariño 💜'] };
+    cardDay.textContent = 'Día ' + n + ' · ' + (TYPE_LABEL[d.type] || 'Sorpresa');
+    cardTitle.textContent = d.title || '';
+    cardMedia.innerHTML = '';
+    cardExtra.innerHTML = '';
+    cardText.innerHTML = '';
+    cardText.className = 'card-text' + (d.type === 'frase' ? ' frase' : '');
+
+    if(d.audio){
+      const a = document.createElement('audio');
+      a.className = 'card-audio';
+      a.controls = true;
+      a.preload = 'none';
+      a.src = d.audio;
+      cardMedia.appendChild(a);
+    }
+
+    if(d.type === 'vale'){
+      const box = document.createElement('div');
+      box.className = 'vale';
+      const st = document.createElement('div');
+      st.className = 'stamp'; st.textContent = 'VALE';
+      box.appendChild(st);
+      (d.paragraphs || []).forEach(txt => {
+        const p = document.createElement('div');
+        p.className = 'vale-text'; p.textContent = txt;
+        box.appendChild(p);
+      });
+      cardText.appendChild(box);
+      const note = document.createElement('div');
+      note.className = 'vale-note';
+      note.textContent = d.note || 'Mándame una captura de este vale para canjearlo 💜';
+      cardExtra.appendChild(note);
+    }else{
+      (d.paragraphs || []).forEach(txt => {
+        const p = document.createElement('p');
+        p.textContent = txt;
+        cardText.appendChild(p);
+      });
+      if(d.note){
+        const note = document.createElement('div');
+        note.className = 'vale-note';
+        note.textContent = d.note;
+        cardExtra.appendChild(note);
+      }
+    }
+
+    markSeen(n);
+    refresh();
+    overlay.classList.add('show');
+    overlay.querySelector('.card-body').scrollTop = 0;
+  }
+
+  function closeCard(){
+    overlay.classList.remove('show');
+    overlay.querySelectorAll('audio').forEach(a => a.pause());
+  }
+  document.getElementById('closeBtn').addEventListener('click', closeCard);
+  overlay.addEventListener('click', e => { if(e.target === overlay) closeCard(); });
+  window.addEventListener('keydown', e => { if(e.key === 'Escape') closeCard(); });
+</script>
+
+</body>
+</html>
