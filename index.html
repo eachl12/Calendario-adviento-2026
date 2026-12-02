@@ -268,6 +268,141 @@
   }
   .close:hover{ opacity:1; }
 
+  /* ===== reproductor tipo vinilo (canciones con portada) ===== */
+  .player{ text-align:center; margin:2px 0 10px; }
+
+  .vinyl-wrap{
+    position:relative;
+    width:min(240px,60vw,34vh); aspect-ratio:1;
+    margin:4px auto 10px;
+    cursor:pointer;
+  }
+  .vinyl{
+    position:absolute; inset:0; border-radius:50%;
+    background:
+      radial-gradient(circle, transparent 0 33%, rgba(255,255,255,.06) 33.4% 34%, transparent 34.6% 100%),
+      repeating-radial-gradient(circle at 50% 50%, #0c0c0c 0 1.4px, #1d1d1d 1.4px 2.8px);
+    box-shadow:0 12px 30px rgba(0,0,0,.45), inset 0 0 0 5px #111, inset 0 0 0 6px rgba(255,255,255,.07);
+    animation:vinylSpin 6s linear infinite;
+    animation-play-state:paused;
+  }
+  .player.playing .vinyl{ animation-play-state:running; }
+  @keyframes vinylSpin{ to{ transform:rotate(360deg); } }
+
+  .vinyl-label{
+    position:absolute; left:50%; top:50%;
+    width:36%; aspect-ratio:1;
+    transform:translate(-50%,-50%);
+    border-radius:50%;
+    background-color:#5a2d91;
+    background-image:radial-gradient(circle at 35% 30%, #a35fe0, #5a2d91 70%);
+    background-size:cover; background-position:center;
+    box-shadow:0 0 0 3px #181818, 0 0 0 4px rgba(255,255,255,.08);
+  }
+  .vinyl-label::after{
+    content:""; position:absolute; left:50%; top:50%;
+    width:13%; aspect-ratio:1; transform:translate(-50%,-50%);
+    border-radius:50%; background:var(--parchment);
+    box-shadow:inset 0 1px 3px rgba(0,0,0,.45);
+  }
+  /* brillo fijo: no gira con el disco, como un reflejo real */
+  .vinyl-sheen{
+    position:absolute; inset:0; border-radius:50%; pointer-events:none;
+    background:conic-gradient(from 20deg,
+      rgba(255,255,255,0) 0 10%, rgba(255,255,255,.16) 16%, rgba(255,255,255,0) 24% 52%,
+      rgba(255,255,255,.12) 60%, rgba(255,255,255,0) 68%);
+  }
+
+  .player-artist{
+    font-style:italic; font-size:20px; color:var(--wine); margin-bottom:10px;
+  }
+
+  .seek-row, .vol-row{
+    display:flex; align-items:center; gap:10px;
+  }
+  .seek-row{ margin:0 auto 6px; max-width:420px; }
+  .vol-row{ margin:10px auto 0; max-width:240px; }
+  .t{
+    font-family:'Cormorant Garamond',serif; font-size:16px; font-weight:600;
+    color:var(--wine); font-variant-numeric:tabular-nums;
+    min-width:40px;
+  }
+  .t-cur{ text-align:right; }
+  .t-dur{ text-align:left; }
+  .vol-ic{ font-size:16px; line-height:1; opacity:.8; }
+
+  /* barras (tiempo y volumen): funcionan con mouse y con el dedo */
+  .rng{
+    -webkit-appearance:none; appearance:none;
+    flex:1; min-width:0; height:30px; margin:0;
+    background:transparent; cursor:pointer;
+    --pct:0%;
+  }
+  .rng::-webkit-slider-runnable-track{
+    height:6px; border-radius:3px;
+    background:linear-gradient(to right, var(--wine) var(--pct), rgba(122,90,48,.25) var(--pct));
+  }
+  .rng::-webkit-slider-thumb{
+    -webkit-appearance:none; appearance:none;
+    width:14px; height:14px; margin-top:-7px;
+    border-radius:50%; background:var(--parchment);
+    border:3px solid var(--wine);
+    box-shadow:0 1px 4px rgba(0,0,0,.3);
+  }
+  .rng::-moz-range-track{ height:6px; border-radius:3px; background:rgba(122,90,48,.25); }
+  .rng::-moz-range-progress{ height:6px; border-radius:3px; background:var(--wine); }
+  .rng::-moz-range-thumb{
+    width:14px; height:14px; border-radius:50%;
+    background:var(--parchment); border:3px solid var(--wine);
+    box-shadow:0 1px 4px rgba(0,0,0,.3);
+  }
+  .rng:focus-visible{ outline:2px solid var(--gold-soft); outline-offset:3px; border-radius:4px; }
+
+  .ctrl-play{
+    width:64px; height:64px; border-radius:50%;
+    border:none; cursor:pointer; padding:0;
+    background:linear-gradient(150deg,#8a4fd1,#5a2d91);
+    color:#fff;
+    display:inline-flex; align-items:center; justify-content:center;
+    box-shadow:0 6px 14px rgba(58,28,110,.4);
+    transition:transform .15s ease;
+  }
+  .ctrl-play:active{ transform:scale(.93); }
+  .ctrl-play:focus-visible{ outline:3px solid var(--gold-soft); outline-offset:3px; }
+  .ctrl-play svg{ width:28px; height:28px; fill:currentColor; display:block; }
+  .ctrl-play .ic-pause{ display:none; }
+  .player.playing .ctrl-play .ic-play{ display:none; }
+  .player.playing .ctrl-play .ic-pause{ display:block; }
+
+  .vol-note{ font-style:italic; font-size:16px; opacity:.7; margin-top:10px; }
+
+  /* letra sincronizada */
+  .lyrics{
+    position:relative;
+    margin:16px auto 0; max-width:440px;
+    max-height:min(190px,28vh);
+    overflow-y:auto;
+    padding:56px 8px;
+    text-align:center;
+    -webkit-mask-image:linear-gradient(transparent 0, #000 22%, #000 78%, transparent 100%);
+            mask-image:linear-gradient(transparent 0, #000 22%, #000 78%, transparent 100%);
+    scrollbar-width:none;
+  }
+  .lyrics::-webkit-scrollbar{ display:none; }
+  .lyrics[hidden]{ display:none; }
+  .lyr-line{
+    font-family:'Cormorant Garamond',serif;
+    font-size:21px; line-height:1.45;
+    padding:4px 0;
+    color:rgba(58,47,34,.4);
+    cursor:pointer;
+    transition:color .3s ease, transform .3s ease;
+  }
+  .lyr-line.active{
+    color:var(--wine); font-weight:600; transform:scale(1.06);
+  }
+  .lyr-gap{ height:16px; }
+
   @media (max-width:480px){
     .card-head{ padding:26px 22px 8px; }
     .card-body{ padding:14px 24px 26px; }
@@ -275,6 +410,7 @@
     .card-text.frase p{ font-size:21px; }
     .card-title{ font-size:20px; }
     .status{ font-size:16px; }
+    .lyr-line{ font-size:19px; }
   }
   @media (prefers-reduced-motion:reduce){
     .star,.flake,.gift.today{ animation:none !important; }
@@ -331,6 +467,13 @@
      type: carta | frase | cancion | voz | reto | vale | juego
      Campos: title, paragraphs[], audio (ruta del mp3), note
      Para vales: type:'vale', title, paragraphs:[ "texto del vale" ]
+
+     CANCIÓN CON DISCO (como el día 2):
+       type:'cancion', title, artist,
+       audio:'cancionN.mp3', cover:'cancionN.jpg', lrc:'cancionN.lrc'
+       (cover y lrc son opcionales: sin cover usa el reproductor normal;
+        sin lrc simplemente no muestra letra)
+
      Los días sin llenar muestran "sorpresa en preparación".
   ===================================================== */
   const DAYS = {
@@ -342,9 +485,20 @@
         'Sabe vi esto y me dieron ganas de hacerselo tambien, espero le guste, y espero vea todo, los dias se van a desbloquear siempre a las 12 o sea cuando sea el mero dia se entiende? JAJAJAJA, te amo mi niña, te extraño mucho y pues gracias, gracias por estar a pesar de todo, y pues ojala pueda verte pronto, cada dia va a ser algo distinto, no solo texto JAJAJAJAJ le aviso para q no diga ayyy q cansado leer todos los dias JAJAJJAJAJA pero hoy tenia q ser asi para explicarselo JAKJAKAJ,',
         'te amoooooo al infinitooo y mas alla de aqui a la luna a pasitos de tortuga, de aqui a la luna a pasitos de enupi, deaqui al sol a pasitos de caracol y aunque el mundo deje de existir, en ese agujero negro siempre va a vivir mi amor por usted mi princesita perfecta mi niña bonita mi flaquita mi bella durmiente mi jessie mi sally mi tinkerbell mi lorraine mi hilito rojo mi paz mii todo, y si Diosito y usted me lo permitennnn la mamá de nuestros hijos y mi esposa, o tambien dicho, mi ameri 💗💕❤️‍🩹👑💘♾️💓💝'
       ]
+    },
+    2: {
+      type: 'cancion',
+      title: 'Mil inviernos y mil veranos',
+      artist: 'Diegales',
+      audio: 'cancion1.mp3',
+      cover: 'cancion1.jpg',
+      lrc: 'cancion1.lrc',
+      paragraphs: [
+        'Siempre vas a ser mis 7 minutos 💗👑❤️‍🩹'
+      ]
     }
-    /* 2: { type:'frase', paragraphs:['...'] },
-       3: { type:'cancion', title:'Nombre', paragraphs:['por qué esta canción'], audio:'cancion3.mp3' },
+    /* 3: { type:'frase', paragraphs:['...'] },
+       4: { type:'cancion', title:'Nombre', artist:'Artista', audio:'cancion2.mp3', cover:'cancion2.jpg', lrc:'cancion2.lrc', paragraphs:[] },
        ... */
   };
 
@@ -505,6 +659,233 @@
   }
 
   /* =====================================================
+     REPRODUCTOR TIPO VINILO + LETRA SINCRONIZADA (.lrc)
+  ===================================================== */
+  function fmtTime(s){
+    if(!isFinite(s) || s < 0) s = 0;
+    const m = Math.floor(s/60), r = Math.floor(s%60);
+    return m + ':' + pad(r);
+  }
+
+  /* En iPhone/iPad el navegador no deja cambiar el volumen desde la página
+     (audio.volume siempre vale 1). Ahí se oculta la barra de volumen. */
+  const CAN_SET_VOLUME = (function(){
+    try{
+      const t = document.createElement('audio');
+      t.volume = 0.5;
+      return t.volume === 0.5;
+    }catch(e){ return false; }
+  })();
+  let savedVolume = 0.8;
+
+  function setPct(el){
+    const min = +el.min || 0, max = +el.max || 0;
+    const pct = max > min ? ((+el.value - min) / (max - min)) * 100 : 0;
+    el.style.setProperty('--pct', pct + '%');
+  }
+
+  /* Lee un .lrc: líneas tipo [mm:ss.xx] texto. Ignora etiquetas como [ar:...] */
+  function parseLRC(text){
+    const out = [];
+    let offset = 0;
+    text.replace(/\r/g,'').split('\n').forEach(raw => {
+      const om = raw.match(/^\s*\[offset:\s*([+-]?\d+)\s*\]/i);
+      if(om){ offset = (+om[1]) / 1000; return; }
+      const m = raw.match(/^\s*((?:\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?\]\s*)+)(.*)$/);
+      if(!m) return;
+      const lyric = m[2].replace(/<\d{1,3}:\d{2}(?:[.:]\d{1,3})?>/g,'').trim();
+      const re = /\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
+      let t;
+      while((t = re.exec(m[1])) !== null){
+        const frac = t[3] ? (+(t[3].padEnd(3,'0'))) / 1000 : 0;
+        out.push({ t: (+t[1])*60 + (+t[2]) + frac - offset, text: lyric });
+      }
+    });
+    out.sort((a,b) => a.t - b.t);
+    return out;
+  }
+
+  function buildPlayer(d){
+    const wrap = document.createElement('div');
+    wrap.className = 'player';
+    wrap.innerHTML =
+      '<div class="vinyl-wrap" title="Play / pausa">' +
+        '<div class="vinyl"><div class="vinyl-label"></div></div>' +
+        '<div class="vinyl-sheen"></div>' +
+      '</div>' +
+      '<div class="player-artist"></div>' +
+      '<div class="seek-row">' +
+        '<span class="t t-cur">0:00</span>' +
+        '<input class="rng seek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Barra de tiempo">' +
+        '<span class="t t-dur">0:00</span>' +
+      '</div>' +
+      '<button class="ctrl-play" type="button" aria-label="Reproducir o pausar">' +
+        '<svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>' +
+        '<svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>' +
+      '</button>' +
+      (CAN_SET_VOLUME
+        ? '<div class="vol-row"><span class="vol-ic">🔈</span>' +
+          '<input class="rng vol" type="range" min="0" max="1" step="0.01" value="' + savedVolume + '" aria-label="Volumen">' +
+          '<span class="vol-ic">🔊</span></div>'
+        : '<div class="vol-note">Usa los botones de volumen de tu celular 🔊</div>') +
+      '<div class="lyrics" hidden></div>';
+
+    const audio = document.createElement('audio');
+    audio.preload = 'metadata';
+    audio.style.display = 'none';
+    audio.src = d.audio;
+    wrap.appendChild(audio);
+
+    const vinylWrap = wrap.querySelector('.vinyl-wrap');
+    const label = wrap.querySelector('.vinyl-label');
+    const artist = wrap.querySelector('.player-artist');
+    const seek = wrap.querySelector('.seek');
+    const cur = wrap.querySelector('.t-cur');
+    const dur = wrap.querySelector('.t-dur');
+    const playBtn = wrap.querySelector('.ctrl-play');
+    const vol = wrap.querySelector('.vol');
+    const box = wrap.querySelector('.lyrics');
+
+    if(d.cover) label.style.backgroundImage = 'url("' + d.cover + '"), radial-gradient(circle at 35% 30%, #a35fe0, #5a2d91 70%)';
+    if(d.artist) artist.textContent = d.artist; else artist.remove();
+
+    /* ---- play / pausa ---- */
+    function toggle(){
+      if(audio.paused){
+        const p = audio.play();
+        if(p && p.catch) p.catch(() => showToast('No se pudo reproducir la canción 😢'));
+      }else{
+        audio.pause();
+      }
+    }
+    playBtn.addEventListener('click', toggle);
+    vinylWrap.addEventListener('click', toggle);
+    audio.addEventListener('play',  () => { wrap.classList.add('playing'); loop(); });
+    audio.addEventListener('pause', () => wrap.classList.remove('playing'));
+    audio.addEventListener('ended', () => {
+      wrap.classList.remove('playing');
+      audio.currentTime = 0;
+      tick();
+    });
+    audio.addEventListener('error', () => showToast('No se pudo cargar la canción 😢'));
+
+    /* ---- barra de tiempo (mouse + dedo) ---- */
+    let dragging = false, lastInput = 0;
+    function setDuration(){
+      if(isFinite(audio.duration) && audio.duration > 0){
+        seek.max = audio.duration;
+        dur.textContent = fmtTime(audio.duration);
+        setPct(seek);
+      }
+    }
+    audio.addEventListener('loadedmetadata', setDuration);
+    audio.addEventListener('durationchange', setDuration);
+
+    function startDrag(){ dragging = true; lastInput = Date.now(); }
+    function endDrag(){
+      if(!dragging) return;
+      dragging = false;
+      audio.currentTime = +seek.value;
+      tick();
+    }
+    ['pointerdown','touchstart','mousedown'].forEach(ev => seek.addEventListener(ev, startDrag, {passive:true}));
+    ['pointerup','pointercancel','touchend','touchcancel','mouseup','change'].forEach(ev => seek.addEventListener(ev, endDrag));
+    seek.addEventListener('input', () => {
+      lastInput = Date.now();
+      cur.textContent = fmtTime(+seek.value);
+      setPct(seek);
+      if(!dragging){            // por teclado (flechas)
+        audio.currentTime = +seek.value;
+      }
+    });
+
+    /* ---- volumen ---- */
+    if(vol){
+      audio.volume = savedVolume;
+      setPct(vol);
+      vol.addEventListener('input', () => {
+        savedVolume = +vol.value;
+        audio.volume = savedVolume;
+        setPct(vol);
+      });
+    }
+
+    /* ---- letra sincronizada ---- */
+    let lines = [], els = [], active = -2, lastUserScroll = 0;
+    ['wheel','touchmove'].forEach(ev => box.addEventListener(ev, () => { lastUserScroll = Date.now(); }, {passive:true}));
+
+    function syncLyrics(t){
+      if(!lines.length) return;
+      let i = -1, lo = 0, hi = lines.length - 1;
+      while(lo <= hi){
+        const mid = (lo + hi) >> 1;
+        if(lines[mid].t <= t + 0.15){ i = mid; lo = mid + 1; } else { hi = mid - 1; }
+      }
+      if(i === active) return;
+      if(els[active]) els[active].classList.remove('active');
+      active = i;
+      const el = els[i];
+      if(el && lines[i].text){
+        el.classList.add('active');
+        if(Date.now() - lastUserScroll > 2500){
+          box.scrollTo({ top: el.offsetTop - box.clientHeight/2 + el.offsetHeight/2, behavior:'smooth' });
+        }
+      }
+    }
+
+    if(d.lrc){
+      fetch(d.lrc)
+        .then(r => { if(!r.ok) throw new Error('lrc'); return r.text(); })
+        .then(txt => {
+          lines = parseLRC(txt);
+          if(!lines.length) return;
+          lines.forEach(line => {
+            const el = document.createElement('div');
+            if(line.text){
+              el.className = 'lyr-line';
+              el.textContent = line.text;
+              el.addEventListener('click', () => { audio.currentTime = line.t; tick(); });
+            }else{
+              el.className = 'lyr-gap';
+            }
+            box.appendChild(el);
+            els.push(el);
+          });
+          box.hidden = false;
+          active = -2;
+          syncLyrics(audio.currentTime);
+        })
+        .catch(() => { /* sin letra: el disco funciona igual */ });
+    }
+
+    /* ---- actualización de pantalla ---- */
+    let raf = 0;
+    function tick(){
+      const t = audio.currentTime;
+      if(dragging && Date.now() - lastInput > 1500) endDrag();   // por si no llegó el "soltar"
+      if(!dragging){
+        if(isFinite(audio.duration) && +seek.max !== audio.duration) setDuration();
+        seek.value = t;
+        setPct(seek);
+        cur.textContent = fmtTime(t);
+      }
+      syncLyrics(t);
+    }
+    function loop(){
+      cancelAnimationFrame(raf);
+      const step = () => {
+        tick();
+        if(!audio.paused) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    }
+    audio.addEventListener('seeked', tick);
+    audio.addEventListener('timeupdate', () => { if(audio.paused) tick(); });
+
+    return wrap;
+  }
+
+  /* =====================================================
      ABRIR UNA CASILLA
   ===================================================== */
   const overlay = document.getElementById('overlay');
@@ -526,6 +907,7 @@
 
   function openCard(n){
     const d = DAYS[n] || { type:'pendiente', title:'', paragraphs:['Esta sorpresa se está preparando con mucho cariño 💜'] };
+    overlay.querySelectorAll('audio').forEach(a => a.pause());
     cardDay.textContent = 'Día ' + n + ' · ' + (TYPE_LABEL[d.type] || 'Sorpresa');
     cardTitle.textContent = d.title || '';
     cardMedia.innerHTML = '';
@@ -533,7 +915,9 @@
     cardText.innerHTML = '';
     cardText.className = 'card-text' + (d.type === 'frase' ? ' frase' : '');
 
-    if(d.audio){
+    if(d.type === 'cancion' && d.audio && d.cover){
+      cardMedia.appendChild(buildPlayer(d));
+    }else if(d.audio){
       const a = document.createElement('audio');
       a.className = 'card-audio';
       a.controls = true;
@@ -587,7 +971,5 @@
   window.addEventListener('keydown', e => { if(e.key === 'Escape') closeCard(); });
 </script>
 
-</body>
-</html>
 </body>
 </html>
