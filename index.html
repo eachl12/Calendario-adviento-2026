@@ -403,6 +403,64 @@
   }
   .lyr-gap{ height:16px; }
 
+  /* ===== raspa y descubre (cupón) ===== */
+  .raspa{ text-align:center; margin:2px 0 8px; }
+  .raspa-intro{
+    font-style:italic; font-size:20px; color:var(--wine);
+    margin:4px 0 14px; min-height:1.4em;
+  }
+  .coupon{
+    position:relative;
+    max-width:460px; min-height:190px; margin:0 auto;
+    padding:30px 24px 28px;
+    border-radius:14px;
+    background:linear-gradient(135deg,#fffaeb,#fff0c8);
+    border:2px dashed var(--wine);
+    box-shadow:0 8px 20px rgba(80,50,20,.18);
+    display:flex; flex-direction:column; justify-content:center;
+  }
+  .coupon::before,.coupon::after{
+    content:""; position:absolute; top:50%; z-index:4; pointer-events:none;
+    width:24px; height:24px; margin-top:-12px; border-radius:50%;
+    background:var(--parchment);
+  }
+  .coupon::before{ left:-13px; }
+  .coupon::after{ right:-13px; }
+  .coupon-stamp{
+    font-family:'Cinzel',serif; letter-spacing:7px; font-size:13px;
+    color:var(--wine); opacity:.8; margin-bottom:12px;
+  }
+  .coupon-text{
+    font-family:'Cormorant Garamond',serif; font-weight:600;
+    font-size:25px; line-height:1.45; color:var(--ink);
+  }
+  .scratch-canvas{
+    position:absolute; inset:0; z-index:3;
+    width:100%; height:100%;
+    border-radius:12px;
+    touch-action:none;
+    cursor:crosshair;
+    transition:opacity .6s ease;
+  }
+  .scratch-canvas:focus-visible{ outline:3px solid var(--gold-soft); outline-offset:2px; }
+  .coupon.pop{ animation:couponPop .55s ease; }
+  @keyframes couponPop{
+    0%{ transform:scale(.96); } 55%{ transform:scale(1.04); } 100%{ transform:scale(1); }
+  }
+  .confetti{
+    position:absolute; left:50%; top:50%; z-index:5;
+    line-height:1; pointer-events:none;
+  }
+  .raspa-skip{
+    display:block; margin:12px auto 0; padding:4px 8px;
+    background:none; border:none; cursor:pointer;
+    font-family:'Cormorant Garamond',serif; font-style:italic; font-size:15px;
+    color:var(--wine); opacity:.6; text-decoration:underline;
+  }
+  .raspa-skip:hover{ opacity:.9; }
+  .raspa .raspa-note{ opacity:0; transition:opacity .6s ease .3s; margin-top:14px; }
+  .raspa.revealed .raspa-note{ opacity:1; }
+
   @media (max-width:480px){
     .card-head{ padding:26px 22px 8px; }
     .card-body{ padding:14px 24px 26px; }
@@ -411,6 +469,8 @@
     .card-title{ font-size:20px; }
     .status{ font-size:16px; }
     .lyr-line{ font-size:19px; }
+    .coupon-text{ font-size:22px; }
+    .coupon{ padding:28px 18px 26px; }
   }
   @media (prefers-reduced-motion:reduce){
     .star,.flake,.gift.today{ animation:none !important; }
@@ -468,6 +528,9 @@
      Campos: title, paragraphs[], audio (ruta del mp3), note
      Para vales: type:'vale', title, paragraphs:[ "texto del vale" ]
 
+     RASPA Y DESCUBRE (como el día 3):
+       type:'raspa', title, coupon:'texto del cupón', intro (opcional), note (opcional)
+
      CANCIÓN CON DISCO (como el día 2):
        type:'cancion', title, artist,
        audio:'cancionN.mp3', cover:'cancionN.jpg', lrc:'cancionN.lrc'
@@ -479,7 +542,7 @@
   const DAYS = {
     1: {
       type: 'carta',
-      title: 'Primera casilla',
+      title: 'Te amo',
       paragraphs: [
         'Hola, mucho gusto otra vez JAJJAJAJA un poquito distinto.',
         'Sabe vi esto y me dieron ganas de hacerselo tambien, espero le guste, y espero vea todo, los dias se van a desbloquear siempre a las 12 o sea cuando sea el mero dia se entiende? JAJAJAJA, te amo mi niña, te extraño mucho y pues gracias, gracias por estar a pesar de todo, y pues ojala pueda verte pronto, cada dia va a ser algo distinto, no solo texto JAJAJAJAJ le aviso para q no diga ayyy q cansado leer todos los dias JAJAJJAJAJA pero hoy tenia q ser asi para explicarselo JAKJAKAJ,',
@@ -496,15 +559,20 @@
       paragraphs: [
         'Siempre vas a ser mis 7 minutos 💗👑❤️‍🩹'
       ]
+    },
+    3: {
+      type: 'raspa',
+      title: 'Una sorpresita 💜',
+      coupon: 'Cupón para pedirle alguna comidita, usted me dice de donde y que quiere sin excusa 💗👑♾️'
     }
-    /* 3: { type:'frase', paragraphs:['...'] },
-       4: { type:'cancion', title:'Nombre', artist:'Artista', audio:'cancion2.mp3', cover:'cancion2.jpg', lrc:'cancion2.lrc', paragraphs:[] },
+    /* 4: { type:'frase', paragraphs:['...'] },
+       5: { type:'cancion', title:'Nombre', artist:'Artista', audio:'cancion2.mp3', cover:'cancion2.jpg', lrc:'cancion2.lrc', paragraphs:[] },
        ... */
   };
 
   const TYPE_LABEL = {
     carta:'Carta', frase:'Frase', cancion:'Canción', voz:'Nota de voz',
-    reto:'Reto tierno', vale:'Vale', juego:'Juego', pendiente:'Sorpresa'
+    reto:'Reto tierno', vale:'Vale', juego:'Juego', raspa:'Raspa y descubre', pendiente:'Sorpresa'
   };
 
   /* =====================================================
@@ -541,6 +609,19 @@
   function markSeen(n){
     seen[n] = true;
     try{ localStorage.setItem('adviento_seen', JSON.stringify(seen)); }catch(e){}
+  }
+
+  /* Raspables ya descubiertos. Para probarlos de nuevo en tu cel o compu,
+     abre el link con ?reiniciar=1 al final. */
+  let raspaDone = {};
+  try{ raspaDone = JSON.parse(localStorage.getItem('adviento_raspa') || '{}'); }catch(e){ raspaDone = {}; }
+  if(new URLSearchParams(location.search).get('reiniciar')){
+    raspaDone = {};
+    try{ localStorage.removeItem('adviento_raspa'); }catch(e){}
+  }
+  function markRaspa(n){
+    raspaDone[n] = true;
+    try{ localStorage.setItem('adviento_raspa', JSON.stringify(raspaDone)); }catch(e){}
   }
 
   /* =====================================================
@@ -886,6 +967,156 @@
   }
 
   /* =====================================================
+     RASPA Y DESCUBRE (cupón)
+  ===================================================== */
+  function confetti(host){
+    if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const EM = ['💜','✨','💗','👑','🎉'];
+    for(let i=0;i<34;i++){
+      const el = document.createElement('span');
+      el.className = 'confetti';
+      el.textContent = EM[i % EM.length];
+      el.style.fontSize = rand(14,24) + 'px';
+      host.appendChild(el);
+      const ang = rand(0, Math.PI*2), dist = rand(80,220);
+      const dx = Math.cos(ang)*dist, dy = Math.sin(ang)*dist - 40 + 120;
+      const anim = el.animate([
+        { transform:'translate(-50%,-50%) scale(.4)', opacity:1 },
+        { transform:'translate(calc(-50% + '+dx+'px), calc(-50% + '+dy+'px)) rotate('+rand(-240,240)+'deg) scale(1)', opacity:0 }
+      ], { duration: rand(900,1500), easing:'cubic-bezier(.15,.7,.3,1)', fill:'forwards' });
+      anim.onfinish = () => el.remove();
+    }
+  }
+
+  function buildScratch(n, d){
+    const wrap = document.createElement('div');
+    wrap.className = 'raspa';
+    wrap.innerHTML =
+      '<div class="raspa-intro"></div>' +
+      '<div class="coupon">' +
+        '<div class="coupon-stamp">VALE</div>' +
+        '<div class="coupon-text"></div>' +
+      '</div>' +
+      '<button class="raspa-skip" type="button">¿no puedes raspar? toca aquí</button>' +
+      '<div class="vale-note raspa-note"></div>';
+
+    const intro  = wrap.querySelector('.raspa-intro');
+    const coupon = wrap.querySelector('.coupon');
+    const skip   = wrap.querySelector('.raspa-skip');
+    wrap.querySelector('.coupon-text').textContent = d.coupon || '';
+    wrap.querySelector('.raspa-note').textContent  = d.note || 'Para canjearlo, me manda una captura de pantalla de esto JAJAJAJ 💜';
+
+    if(raspaDone[n]){                     // ya lo descubrió: se muestra directo
+      wrap.classList.add('revealed');
+      intro.textContent = '¡Sorpresa! 🎉';
+      skip.remove();
+      return wrap;
+    }
+    intro.textContent = d.intro || 'Raspa con el dedo (o el mouse) 👆';
+
+    const canvas = document.createElement('canvas');
+    canvas.className = 'scratch-canvas';
+    canvas.tabIndex = 0;
+    canvas.setAttribute('role','button');
+    canvas.setAttribute('aria-label','Capa plateada: raspa para descubrir el cupón (Enter para descubrirlo)');
+    coupon.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+
+    const R = 22;                          // radio del "dedo" en px
+    const CELL = 10;                       // cuadrícula para medir cuánto se ha raspado
+    let W = 0, H = 0, cols = 0, rows = 0, grid = null, cleared = 0, revealed = false;
+
+    function initCover(w, h){
+      W = w; H = h;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      ctx.globalCompositeOperation = 'source-over';
+      const g = ctx.createLinearGradient(0,0,w,h);
+      g.addColorStop(0,'#b9bec8'); g.addColorStop(.25,'#eef0f4'); g.addColorStop(.5,'#aeb4bf');
+      g.addColorStop(.75,'#e9ebf0'); g.addColorStop(1,'#b3b8c3');
+      ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+      for(let i=0;i<(w*h)/70;i++){
+        ctx.fillStyle = Math.random() < .5 ? 'rgba(255,255,255,.38)' : 'rgba(90,100,120,.16)';
+        ctx.fillRect(Math.random()*w, Math.random()*h, 1.6, 1.6);
+      }
+      ctx.fillStyle = 'rgba(70,78,96,.78)';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '600 21px Cinzel, Georgia, serif';
+      ctx.fillText('RASPA AQUÍ', w/2, h/2 - 14);
+      ctx.font = '30px serif';
+      ctx.fillText('👆', w/2, h/2 + 24);
+      cols = Math.ceil(w/CELL); rows = Math.ceil(h/CELL);
+      grid = new Uint8Array(cols*rows); cleared = 0;
+    }
+
+    function mark(x, y){
+      const c0 = Math.max(0, Math.floor((x-R)/CELL)), c1 = Math.min(cols-1, Math.floor((x+R)/CELL));
+      const r0 = Math.max(0, Math.floor((y-R)/CELL)), r1 = Math.min(rows-1, Math.floor((y+R)/CELL));
+      const lim = (R*0.85)*(R*0.85);
+      for(let r=r0;r<=r1;r++){
+        for(let c=c0;c<=c1;c++){
+          const dx = c*CELL + CELL/2 - x, dy = r*CELL + CELL/2 - y;
+          if(dx*dx + dy*dy <= lim && !grid[r*cols+c]){ grid[r*cols+c] = 1; cleared++; }
+        }
+      }
+    }
+
+    function scratch(x0, y0, x1, y1){
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.lineWidth = R*2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
+      const dist = Math.hypot(x1-x0, y1-y0), steps = Math.max(1, Math.ceil(dist/(R/2)));
+      for(let i=0;i<=steps;i++) mark(x0+(x1-x0)*i/steps, y0+(y1-y0)*i/steps);
+      if(cleared/(cols*rows) >= 0.55) reveal();
+    }
+
+    function reveal(){
+      if(revealed) return;
+      revealed = true;
+      markRaspa(n);
+      ro.disconnect();
+      canvas.style.pointerEvents = 'none';
+      canvas.style.opacity = '0';
+      setTimeout(() => canvas.remove(), 700);
+      wrap.classList.add('revealed');
+      intro.textContent = '¡Sorpresa! 🎉';
+      skip.remove();
+      coupon.classList.add('pop');
+      confetti(coupon);
+    }
+
+    let drawing = false, lx = 0, ly = 0;
+    function pos(e){ const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+    canvas.addEventListener('pointerdown', e => {
+      drawing = true;
+      try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
+      [lx, ly] = pos(e);
+      scratch(lx, ly, lx, ly);
+      e.preventDefault();
+    });
+    canvas.addEventListener('pointermove', e => {
+      if(!drawing) return;
+      const [x, y] = pos(e);
+      scratch(lx, ly, x, y);
+      lx = x; ly = y;
+    });
+    ['pointerup','pointercancel'].forEach(ev => canvas.addEventListener(ev, () => { drawing = false; }));
+    canvas.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); reveal(); } });
+    skip.addEventListener('click', reveal);
+
+    /* dibuja la capa cuando el cupón ya tiene tamaño en pantalla */
+    const ro = new ResizeObserver(() => {
+      const w = coupon.clientWidth, h = coupon.clientHeight;
+      if(!w || !h || revealed) return;
+      if(Math.abs(w - W) > 1 || Math.abs(h - H) > 1) initCover(w, h);
+    });
+    ro.observe(coupon);
+
+    return wrap;
+  }
+
+  /* =====================================================
      ABRIR UNA CASILLA
   ===================================================== */
   const overlay = document.getElementById('overlay');
@@ -915,7 +1146,9 @@
     cardText.innerHTML = '';
     cardText.className = 'card-text' + (d.type === 'frase' ? ' frase' : '');
 
-    if(d.type === 'cancion' && d.audio && d.cover){
+    if(d.type === 'raspa'){
+      cardMedia.appendChild(buildScratch(n, d));
+    }else if(d.type === 'cancion' && d.audio && d.cover){
       cardMedia.appendChild(buildPlayer(d));
     }else if(d.audio){
       const a = document.createElement('audio');
@@ -940,7 +1173,7 @@
       cardText.appendChild(box);
       const note = document.createElement('div');
       note.className = 'vale-note';
-      note.textContent = d.note || 'Mándame una captura de este vale para canjearlo 💜';
+      note.textContent = d.note || 'Para canjearlo, me manda una captura de pantalla de esto JAJAJAJ 💜';
       cardExtra.appendChild(note);
     }else{
       (d.paragraphs || []).forEach(txt => {
