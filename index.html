@@ -507,6 +507,17 @@
     box-shadow:0 8px 16px rgba(58,28,110,.35);
   }
   .reto-step.on .reto-ck{ border-style:solid; border-color:rgba(255,255,255,.7); background:rgba(255,255,255,.18); }
+  .reto-hint{
+    font-style:italic; font-size:18px; color:var(--wine);
+    max-width:460px; margin:0 auto 12px; opacity:.9;
+  }
+  .reto-sub{
+    font-family:'Cormorant Garamond',serif; font-style:italic; font-weight:600;
+    font-size:14px; line-height:1.15; min-height:2.3em; opacity:.85;
+    display:flex; align-items:center; text-align:center;
+  }
+  .reto-step.locked{ opacity:.55; filter:saturate(.45); cursor:not-allowed; }
+  .reto-step.locked:active{ transform:none; }
   .reto-count{
     margin-top:14px; font-family:'Cinzel',serif; font-size:13px;
     letter-spacing:3px; color:var(--wine); opacity:.85;
@@ -526,6 +537,7 @@
     .reto-text{ font-size:21px; }
     .reto-ic{ font-size:30px; }
     .reto-lb{ font-size:11px; letter-spacing:1.5px; }
+    .reto-sub{ font-size:13px; }
     .coupon{ padding:28px 18px 26px; }
   }
   @media (prefers-reduced-motion:reduce){
@@ -585,8 +597,10 @@
      Para vales: type:'vale', title, paragraphs:[ "texto del vale" ]
 
      RETO CON PASOS (como el día 4):
-       type:'reto', title, reto:'texto del reto', steps:[{icon:'🌅',label:'Mañana'}, ...],
+       type:'reto', title, reto:'texto del reto',
+       steps:[{icon:'🌅', label:'Mañana', from:5}, ...]   (from = hora desde la que se puede marcar, 0-23, hora de Guatemala; opcional)
        note (opcional), doneNote (opcional)
+       Para probar horarios: abre el link con &hora=14 (simula las 2 pm)
 
      RASPA Y DESCUBRE (como el día 3):
        type:'raspa', title, coupon:'texto del cupón', intro (opcional), note (opcional)
@@ -630,9 +644,9 @@
       title: 'Tres fotitos 📸',
       reto: 'Tomarse una foto en la mañana, en la tarde y en la noche (o videito, pero tienen que ser 3 corazon conste JAJAJA)',
       steps: [
-        { icon:'🌅', label:'Mañana' },
-        { icon:'☀️', label:'Tarde' },
-        { icon:'🌙', label:'Noche' }
+        { icon:'🌅', label:'Mañana', from:5 },    // se puede marcar desde las 5 am
+        { icon:'☀️', label:'Tarde',  from:12 },   // desde las 12 pm
+        { icon:'🌙', label:'Noche',  from:18 }    // desde las 6 pm (hora de Guatemala)
       ]
     }
     /* 5: { type:'frase', paragraphs:['...'] },
@@ -660,7 +674,10 @@
     if(sim && /^\d{4}-\d{2}-\d{2}$/.test(sim)){
       y = +sim.slice(0,4); m = +sim.slice(5,7); d = +sim.slice(8,10);
     }
-    return { y, m, d, h:+p.hour, mi:+p.minute, s:+p.second };
+    let h = +p.hour;
+    const simH = new URLSearchParams(location.search).get('hora');
+    if(simH !== null && /^\d{1,2}$/.test(simH) && +simH <= 23) h = +simH;
+    return { y, m, d, h, mi:+p.minute, s:+p.second };
   }
   const dateKey = t => t.y*10000 + t.m*100 + t.d;
   const unlockKey = n => YEAR*10000 + MONTH*100 + n;
@@ -1195,12 +1212,19 @@
   /* =====================================================
      RETO DIARIO CON PASOS (casillitas para ir marcando)
   ===================================================== */
+  function fmtHour(h){
+    const ap = h >= 12 ? 'pm' : 'am';
+    const h12 = (h % 12) === 0 ? 12 : (h % 12);
+    return h12 + ' ' + ap;
+  }
+
   function buildReto(n, d){
     const steps = d.steps || [];
     const wrap = document.createElement('div');
     wrap.className = 'reto';
     wrap.innerHTML =
       '<div class="reto-box"><div class="reto-stamp">RETO</div><div class="reto-text"></div></div>' +
+      '<div class="reto-hint">Marca cada casilla cuando me mandes esa foto 👇</div>' +
       '<div class="reto-steps"></div>' +
       '<div class="reto-count"></div>' +
       '<div class="vale-note reto-note"></div>';
@@ -1214,14 +1238,26 @@
     let wasAll = steps.length > 0 && state.every(Boolean);
     const btns = [];
 
+    /* El mismo día de la casilla, cada foto se puede marcar desde su hora
+       (así se manda una por momento del día). Pasado ese día, todas quedan abiertas. */
+    function isOpen(i){
+      const t = gtNow();
+      if(dateKey(t) !== unlockKey(n)) return true;
+      return t.h >= (steps[i].from || 0);
+    }
+
     steps.forEach((st, i) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'reto-step';
-      b.innerHTML = '<span class="reto-ic"></span><span class="reto-lb"></span><span class="reto-ck"></span>';
+      b.innerHTML = '<span class="reto-ic"></span><span class="reto-lb"></span><span class="reto-sub"></span><span class="reto-ck"></span>';
       b.querySelector('.reto-ic').textContent = st.icon || '💗';
       b.querySelector('.reto-lb').textContent = st.label || '';
       b.addEventListener('click', () => {
+        if(!state[i] && !isOpen(i)){
+          showToast('Esta foto se activa desde las ' + fmtHour(st.from) + ' 💜');
+          return;
+        }
         state[i] = !state[i];
         saveReto(n, state.slice());
         render(true);
@@ -1232,22 +1268,33 @@
 
     function render(fromClick){
       btns.forEach((b, i) => {
+        const locked = !state[i] && !isOpen(i);
         b.classList.toggle('on', state[i]);
+        b.classList.toggle('locked', locked);
         b.setAttribute('aria-pressed', state[i] ? 'true' : 'false');
-        b.setAttribute('aria-label', (steps[i].label || '') + (state[i] ? ', hecho' : ', pendiente'));
-        b.querySelector('.reto-ck').textContent = state[i] ? '💗' : '';
+        b.setAttribute('aria-disabled', locked ? 'true' : 'false');
+        b.setAttribute('aria-label', (steps[i].label || '') + (state[i] ? ', enviada' : (locked ? ', todavía no disponible' : ', pendiente')));
+        b.querySelector('.reto-sub').textContent =
+          state[i] ? 'enviada' : (locked ? 'desde las ' + fmtHour(steps[i].from) : 'marca al enviarla');
+        b.querySelector('.reto-ck').textContent = state[i] ? '💗' : (locked ? '🔒' : '');
       });
       const done = state.filter(Boolean).length;
       const all = steps.length > 0 && done === steps.length;
-      count.textContent = done + ' de ' + steps.length + ' 💗';
+      count.textContent = done + ' de ' + steps.length + ' enviadas 💗';
       wrap.classList.toggle('complete', all);
       note.textContent = all
-        ? (d.doneNote || '¡Reto completado! 🎉 Ahora mándame tus ' + steps.length + ' 💜')
-        : (d.note || 'Cuando tengas las ' + steps.length + ', mándamelas 💜');
+        ? (d.doneNote || '¡Reto completado! 🎉 Gracias por las ' + steps.length + ' 💜')
+        : (d.note || 'Mándame una en la mañana, una en la tarde y una en la noche 💜');
       if(all && fromClick && !wasAll) confetti(stepsEl);
       wasAll = all;
     }
     render(false);
+
+    /* se actualiza solo cuando llega la hora (si la tarjeta sigue abierta) */
+    const iv = setInterval(() => {
+      if(!wrap.isConnected){ clearInterval(iv); return; }
+      render(false);
+    }, 20000);
     return wrap;
   }
 
