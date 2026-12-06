@@ -596,6 +596,9 @@
      Campos: title, paragraphs[], audio (ruta del mp3), note
      Para vales: type:'vale', title, paragraphs:[ "texto del vale" ]
 
+     JUEGO EN OTRA PÁGINA (como el día 5):
+       type:'juego', link:'juego1.html'   (al tocar la casilla abre esa página)
+
      RETO CON PASOS (como el día 4):
        type:'reto', title, reto:'texto del reto',
        steps:[{icon:'🌅', label:'Mañana', from:5}, ...]   (from = hora desde la que se puede marcar, 0-23, hora de Guatemala; opcional)
@@ -648,9 +651,13 @@
         { icon:'☀️', label:'Tarde',  from:12 },   // desde las 12 pm
         { icon:'🌙', label:'Noche',  from:18 }    // desde las 6 pm (hora de Guatemala)
       ]
+    },
+    5: {
+      type: 'juego',
+      link: 'juego1.html'
     }
-    /* 5: { type:'frase', paragraphs:['...'] },
-       6: { type:'cancion', title:'Nombre', artist:'Artista', audio:'cancion2.mp3', cover:'cancion2.jpg', lrc:'cancion2.lrc', paragraphs:[] },
+    /* 6: { type:'frase', paragraphs:['...'] },
+       7: { type:'cancion', title:'Nombre', artist:'Artista', audio:'cancion2.mp3', cover:'cancion2.jpg', lrc:'cancion2.lrc', paragraphs:[] },
        ... */
   };
 
@@ -1313,6 +1320,12 @@
     if(key < unlockKey(n)){
       el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
       showToast('Esta casilla se abre el '+n+' de diciembre a las 12 am 💜');
+      return;
+    }
+    const d = DAYS[n];
+    if(d && d.link){                       // día con página aparte (juego)
+      markSeen(n);
+      location.href = d.link + location.search;   // conserva ?fecha=... para poder probar
       return;
     }
     openCard(n);
