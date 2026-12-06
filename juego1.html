@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memoria de parejas 💜</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cinzel:wght@400;500;600;700&family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night-top:#160a2e;
+    --night-mid:#2d1457;
+    --night-low:#4a2080;
+    --gold:#ffd27a;
+    --gold-soft:#d4af6a;
+    --lav:#e6d6ff;
+    --pink:#ff9fc8;
+    --parchment:#f6f1e2;
+    --parchment-edge:#ded1ac;
+    --ink:#3a2f22;
+    --wine:#7a5230;
+    --deep:#3b1c6e;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  html,body{
+    margin:0; padding:0;
+    min-height:100%;
+    background:linear-gradient(180deg,var(--night-top) 0%,var(--night-mid) 55%,var(--night-low) 100%);
+    background-attachment:fixed;
+    font-family:'EB Garamond',serif;
+    color:#fff;
+  }
+  body{ overflow-x:hidden; }
+
+  /* ===== fondo: estrellas y nieve (igual que el calendario) ===== */
+  .sky{ position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+  .star{
+    position:absolute; background:#fff; border-radius:50%;
+    box-shadow:0 0 4px 1px rgba(255,255,255,.6);
+    animation:twinkle ease-in-out infinite;
+  }
+  @keyframes twinkle{
+    0%,100%{ opacity:var(--min-o,.2); transform:scale(1); }
+    50%{ opacity:var(--max-o,.9); transform:scale(1.4); }
+  }
+  .flake{
+    position:absolute; top:-6vh;
+    color:#fff; opacity:.8;
+    animation:snowFall linear infinite;
+    will-change:transform;
+  }
+  @keyframes snowFall{
+    0%{ transform:translateY(0) translateX(0) rotate(0deg); opacity:0; }
+    10%{ opacity:var(--o,.7); }
+    90%{ opacity:var(--o,.7); }
+    100%{ transform:translateY(110vh) translateX(var(--dx,30px)) rotate(180deg); opacity:0; }
+  }
+
+  /* ===== página ===== */
+  .page{
+    position:relative; z-index:2;
+    max-width:520px; margin:0 auto;
+    padding:22px 16px 50px;
+    text-align:center;
+  }
+  .back{
+    display:inline-block; margin-bottom:14px;
+    font-family:'Cormorant Garamond',serif; font-style:italic; font-size:16px;
+    color:var(--lav); opacity:.8; text-decoration:none;
+  }
+  .back:hover{ opacity:1; text-decoration:underline; }
+  .kicker{
+    font-family:'Cinzel',serif; font-size:13px; letter-spacing:5px;
+    text-transform:uppercase; color:var(--gold); opacity:.9;
+  }
+  h1{
+    font-family:'Cinzel',serif; font-weight:600;
+    font-size:clamp(26px,7vw,36px);
+    letter-spacing:2px; margin:10px 0 4px;
+    color:#fff; text-shadow:0 2px 18px rgba(180,120,255,.6);
+  }
+  .sub{
+    font-family:'Cormorant Garamond',serif; font-style:italic;
+    font-size:19px; color:var(--lav);
+  }
+
+  /* ===== marcadores ===== */
+  .stats{
+    display:flex; flex-wrap:wrap; justify-content:center; gap:8px;
+    margin:18px auto 18px;
+  }
+  .pill{
+    min-width:96px;
+    padding:7px 14px;
+    background:rgba(20,8,40,.6);
+    border:1px solid rgba(255,210,122,.35);
+    border-radius:18px;
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+  }
+  .pill .k{
+    font-family:'Cinzel',serif; font-size:10px; letter-spacing:2.5px;
+    text-transform:uppercase; color:var(--gold); opacity:.9;
+  }
+  .pill .v{
+    font-family:'Cormorant Garamond',serif; font-weight:600; font-size:22px;
+    color:#ffe9c0; line-height:1.1; font-variant-numeric:tabular-nums;
+  }
+  .pill.warn .v{ color:#ff9fc8; }
+
+  /* ===== tablero ===== */
+  .board{
+    --cols:3;
+    display:grid;
+    grid-template-columns:repeat(var(--cols),1fr);
+    gap:10px;
+    width:100%;
+    max-width:calc(var(--cols) * 112px);
+    margin:0 auto;
+  }
+  .mcard{
+    position:relative;
+    aspect-ratio:1;
+    padding:0; border:none; background:none; cursor:pointer;
+    perspective:700px;
+    container-type:inline-size;
+    touch-action:manipulation;
+  }
+  .mcard:focus-visible{ outline:3px solid var(--gold); outline-offset:3px; border-radius:12%; }
+  .mc-inner{
+    position:absolute; inset:0;
+    transform-style:preserve-3d;
+    transition:transform .45s cubic-bezier(.3,.7,.3,1);
+  }
+  .mcard.flipped .mc-inner,
+  .mcard.matched .mc-inner{ transform:rotateY(180deg); }
+  .mc-face{
+    position:absolute; inset:0;
+    border-radius:12%;
+    -webkit-backface-visibility:hidden; backface-visibility:hidden;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+
+  /* reverso: regalito morado con listón, como las casillas del calendario */
+  .mc-back{
+    background:linear-gradient(150deg,var(--c1),var(--c2));
+    box-shadow:0 6px 14px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.18);
+  }
+  .mc-back::before,.mc-back::after{
+    content:""; position:absolute; background:var(--rib); opacity:.92;
+  }
+  .mc-back::before{ left:42%; top:0; bottom:0; width:16%; }
+  .mc-back::after{ top:42%; left:0; right:0; height:16%; }
+  .mc-bow{
+    position:absolute; z-index:2; top:6%; left:50%; width:50%;
+    transform:translateX(-50%);
+    color:var(--rib);
+    filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));
+  }
+  .mc-bow svg{ display:block; width:100%; height:auto; }
+  .mc-q{
+    position:absolute; z-index:3; left:50%; top:60%; transform:translate(-50%,-50%);
+    width:38%; aspect-ratio:1; border-radius:50%;
+    background:var(--parchment); color:var(--deep);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Cinzel',serif; font-weight:700; font-size:20cqw;
+    box-shadow:0 1px 5px rgba(0,0,0,.35);
+  }
+
+  /* frente: pergamino con el dibujito */
+  .mc-front{
+    transform:rotateY(180deg);
+    background:
+      radial-gradient(ellipse at top left, rgba(180,150,60,.14), transparent 60%),
+      var(--parchment);
+    box-shadow:0 6px 14px rgba(0,0,0,.35), 0 0 0 2px var(--parchment-edge);
+    font-size:50cqw; line-height:1;
+  }
+  .mc-front img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .mcard.matched .mc-front{
+    background:linear-gradient(135deg,#fffaeb,#fff0c8);
+    box-shadow:0 0 0 3px var(--gold), 0 0 18px 3px rgba(255,210,122,.65);
+  }
+  .mcard.matched{ animation:matchPop .5s ease; }
+  @keyframes matchPop{ 0%{ transform:scale(1); } 45%{ transform:scale(1.08); } 100%{ transform:scale(1); } }
+  .mcard.wrong{ animation:wrongShake .42s ease; }
+  @keyframes wrongShake{
+    0%,100%{ transform:translateX(0); }
+    20%{ transform:translateX(-5px) rotate(-2deg); }
+    40%{ transform:translateX(5px) rotate(2deg); }
+    60%{ transform:translateX(-4px); }
+    80%{ transform:translateX(3px); }
+  }
+
+  .actions{ margin-top:20px; }
+  .hint{
+    margin-top:14px;
+    font-family:'Cormorant Garamond',serif; font-style:italic;
+    font-size:16px; color:var(--lav); opacity:.8; line-height:1.5;
+  }
+
+  /* ===== botones ===== */
+  .btn{
+    border:none; cursor:pointer;
+    padding:11px 24px; border-radius:22px;
+    font-family:'Cinzel',serif; font-weight:600; font-size:13px; letter-spacing:2px;
+    text-transform:uppercase;
+    background:linear-gradient(150deg,#8a4fd1,#5a2d91); color:#fff;
+    box-shadow:0 6px 14px rgba(58,28,110,.4);
+    transition:transform .15s ease, opacity .2s ease;
+  }
+  .btn:hover{ transform:translateY(-2px); }
+  .btn:active{ transform:scale(.96); }
+  .btn:focus-visible{ outline:3px solid var(--gold); outline-offset:3px; }
+  .btn.ghost{
+    background:rgba(20,8,40,.55); color:var(--gold);
+    border:1px solid rgba(255,210,122,.45); box-shadow:none;
+  }
+  .btn.ghost-dark{
+    background:none; color:var(--wine);
+    border:1px solid rgba(122,90,48,.45); box-shadow:none;
+  }
+
+  /* ===== ventana de resultado (igual que las tarjetas del calendario) ===== */
+  .overlay{
+    position:fixed; inset:0; z-index:40;
+    background:rgba(10,4,24,.72);
+    display:flex; align-items:center; justify-content:center;
+    padding:4vh 0;
+    opacity:0; pointer-events:none;
+    transition:opacity .35s ease;
+  }
+  .overlay.show{ opacity:1; pointer-events:auto; }
+  .ov-card{
+    position:relative;
+    width:min(520px,92vw); max-height:92vh; overflow:auto;
+    background:
+      radial-gradient(ellipse at top left, rgba(180,150,60,.10), transparent 55%),
+      var(--parchment);
+    color:var(--ink);
+    border-radius:4px;
+    box-shadow:0 30px 80px rgba(0,0,0,.55), 0 0 0 1px var(--parchment-edge);
+    padding:30px 30px 26px; text-align:center;
+    transform:scale(.96);
+    transition:transform .4s cubic-bezier(.2,.7,.3,1.1);
+  }
+  .overlay.show .ov-card{ transform:scale(1); }
+  .ov-card::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background-image:repeating-linear-gradient(0deg,transparent,transparent 33px,rgba(122,90,48,.06) 34px);
+    opacity:.5;
+  }
+  .ov-card > *{ position:relative; }
+  .ov-kicker{
+    font-family:'Cinzel',serif; font-size:13px; letter-spacing:4px;
+    text-transform:uppercase; color:var(--wine); opacity:.8;
+  }
+  .ov-title{
+    font-family:'Cinzel',serif; font-size:24px; color:var(--wine);
+    margin:10px 0 6px; letter-spacing:1px; line-height:1.3;
+  }
+  .ov-stars{ font-size:34px; letter-spacing:6px; color:#e0a82e; margin:8px 0 2px; }
+  .ov-stars .off{ color:rgba(122,90,48,.28); }
+  .ov-text{
+    font-family:'Cormorant Garamond',serif; font-size:21px; line-height:1.6; margin:8px 0 6px;
+  }
+  .ov-note{
+    font-style:italic; font-size:17px; opacity:.8; margin-top:6px;
+  }
+  .ov-actions{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:20px; }
+
+  .confetti{
+    position:fixed; left:50%; top:45%; z-index:100;
+    line-height:1; pointer-events:none;
+  }
+
+  @media (max-width:480px){
+    .pill{ min-width:88px; padding:6px 10px; }
+    .pill .v{ font-size:20px; }
+    .ov-card{ padding:26px 20px 22px; }
+    .ov-title{ font-size:21px; }
+    .ov-text{ font-size:19px; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .star,.flake{ animation:none !important; }
+    .mc-inner{ transition-duration:.01s; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sky" id="sky"></div>
+
+<div class="page">
+  <a class="back" id="backLink" href="index.html">← volver al calendario</a>
+  <div class="kicker">Día 5 · Diciembre 2026</div>
+  <h1>Memoria de parejas</h1>
+  <div class="sub">encuentra todas las parejas 💜👑</div>
+
+  <div class="stats" aria-live="polite">
+    <div class="pill"><span class="k">Nivel</span><span class="v" id="vLevel">1/3</span></div>
+    <div class="pill" id="pillMoves"><span class="k">Movimientos</span><span class="v" id="vMoves">0/16</span></div>
+    <div class="pill"><span class="k">Parejas</span><span class="v" id="vPairs">0/6</span></div>
+  </div>
+
+  <div class="board" id="board"></div>
+
+  <div class="actions">
+    <button class="btn ghost" id="btnRestart" type="button">Reiniciar nivel</button>
+  </div>
+  <div class="hint">Cada intento (2 cartas) cuenta como 1 movimiento.<br>Si te quedas sin movimientos, el nivel se reinicia 🧠</div>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+  <div class="ov-card">
+    <div class="ov-kicker" id="ovKicker"></div>
+    <div class="ov-title" id="ovTitle"></div>
+    <div class="ov-stars" id="ovStars"></div>
+    <div class="ov-text" id="ovText"></div>
+    <div class="ov-note" id="ovNote"></div>
+    <div class="ov-actions" id="ovActions"></div>
+  </div>
+</div>
+
+<script>
+  /* =====================================================
+     CONFIGURACIÓN (todo lo que puedes cambiar está aquí)
+  ===================================================== */
+
+  /* Dibujitos de las cartas. Pueden ser emojis o fotos:
+     para usar fotos de ustedes, pon el nombre del archivo, por ejemplo 'foto1.jpg'
+     (súbelo a la misma carpeta). Se necesitan mínimo 10. */
+  const SYMBOLS = [
+    '🌻', '🐼', '⛏️', '🎵', '👑', '💍', '🏎️', '🧚', '🍝', '💜', '🧵', '🌙'
+  ];
+
+  /* Niveles: pairs = parejas · cols = columnas · moves = movimientos permitidos
+     star3 / star2 = movimientos máximos para ganar 3 o 2 estrellas
+     peek = milisegundos que se ven las 2 cartas cuando no son pareja (menos = más difícil) */
+  const LEVELS = [
+    { pairs: 6,  cols: 3, moves: 16, star3: 10, star2: 13, peek: 1000 },
+    { pairs: 8,  cols: 4, moves: 22, star3: 14, star2: 18, peek: 850  },
+    { pairs: 10, cols: 4, moves: 30, star3: 20, star2: 25, peek: 700  }
+  ];
+
+  /* Mensaje al terminar el último nivel */
+  const WIN_TITLE = '¡Lo lograste, mi niña! 💜👑';
+  const WIN_TEXT  = 'Y eso que estaba difícil JAJAJA. Aunque yo no necesito ningún juego para acordarme de todo lo nuestro 💜';
+  const WIN_NOTE  = 'Mándame una captura de tu resultado 💗';
+
+  /* A dónde regresa el botón "volver" (el nombre de tu página principal) */
+  const VOLVER = 'index.html';
+
+  /* Este juego es el de la casilla 5 (se abre el 5 de diciembre, 12 am, hora de Guatemala) */
+  const YEAR = 2026, MONTH = 12, GAME_DAY = 5;
+  const TZ = 'America/Guatemala';
+
+  /* =====================================================
+     TODO LO DE ABAJO NO HACE FALTA TOCARLO
+  ===================================================== */
+  (function(){
+    const params = new URLSearchParams(location.search);
+
+    /* ---- hora de Guatemala (igual que el calendario) ---- */
+    const fmt = new Intl.DateTimeFormat('en-CA', {
+      timeZone: TZ, year:'numeric', month:'2-digit', day:'2-digit', hourCycle:'h23'
+    });
+    function todayKey(){
+      const p = {};
+      fmt.formatToParts(new Date()).forEach(x => { p[x.type] = x.value; });
+      let y = +p.year, m = +p.month, d = +p.day;
+      const sim = params.get('fecha');
+      if(sim && /^\d{4}-\d{2}-\d{2}$/.test(sim)){
+        y = +sim.slice(0,4); m = +sim.slice(5,7); d = +sim.slice(8,10);
+      }
+      return y*10000 + m*100 + d;
+    }
+
+    /* El enlace de "volver" conserva ?fecha=... para poder probar */
+    document.getElementById('backLink').href = VOLVER + location.search;
+
+    /* Si alguien abre este juego antes de tiempo, lo regresa al calendario */
+    if(todayKey() < YEAR*10000 + MONTH*100 + GAME_DAY){
+      location.replace(VOLVER + location.search);
+      return;
+    }
+
+    /* ---- utilidades ---- */
+    function rand(a,b){ return Math.random()*(b-a)+a; }
+    function shuffle(arr){
+      const a = arr.slice();
+      for(let i=a.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    const isImg = s => /\.(jpe?g|png|webp|gif)$/i.test(s);
+
+    /* ---- progreso guardado (para seguir en el nivel donde se quedó) ---- */
+    const KEY = 'adviento_juego1';
+    let save = { unlocked: 0, stars: [0,0,0] };
+    if(params.get('reiniciar')){ try{ localStorage.removeItem(KEY); }catch(e){} }
+    try{
+      const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if(s && typeof s.unlocked === 'number' && Array.isArray(s.stars)) save = s;
+    }catch(e){}
+    function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(save)); }catch(e){} }
+
+    /* ---- fondo ---- */
+    const sky = document.getElementById('sky');
+    for(let i=0;i<60;i++){
+      const s = document.createElement('div');
+      s.className = 'star';
+      const size = rand(1.2,2.8);
+      s.style.width = size+'px'; s.style.height = size+'px';
+      s.style.left = rand(0,100)+'%'; s.style.top = rand(0,100)+'%';
+      s.style.animationDuration = rand(2,5)+'s';
+      s.style.animationDelay = '-'+rand(0,5)+'s';
+      s.style.setProperty('--min-o', rand(.15,.3));
+      s.style.setProperty('--max-o', rand(.6,.95));
+      sky.appendChild(s);
+    }
+    const FLAKES = ['❄','❅','✦','💜'];
+    for(let i=0;i<26;i++){
+      const f = document.createElement('div');
+      f.className = 'flake';
+      f.textContent = FLAKES[Math.floor(Math.random()*FLAKES.length)];
+      f.style.left = rand(0,100)+'%';
+      f.style.fontSize = rand(10,20)+'px';
+      f.style.animationDuration = rand(10,22)+'s';
+      f.style.animationDelay = '-'+rand(0,22)+'s';
+      f.style.setProperty('--dx', rand(-60,60)+'px');
+      f.style.setProperty('--o', rand(.35,.8));
+      sky.appendChild(f);
+    }
+
+    /* ---- confeti ---- */
+    function confetti(){
+      if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const EM = ['💜','✨','💗','👑','🎉'];
+      for(let i=0;i<40;i++){
+        const el = document.createElement('span');
+        el.className = 'confetti';
+        el.textContent = EM[i % EM.length];
+        el.style.fontSize = rand(16,28) + 'px';
+        document.body.appendChild(el);
+        const ang = rand(0, Math.PI*2), dist = rand(110,280);
+        const dx = Math.cos(ang)*dist, dy = Math.sin(ang)*dist - 60 + 140;
+        const anim = el.animate([
+          { transform:'translate(-50%,-50%) scale(.4)', opacity:1 },
+          { transform:'translate(calc(-50% + '+dx+'px), calc(-50% + '+dy+'px)) rotate('+rand(-240,240)+'deg) scale(1)', opacity:0 }
+        ], { duration: rand(1000,1700), easing:'cubic-bezier(.15,.7,.3,1)', fill:'forwards' });
+        anim.onfinish = () => el.remove();
+      }
+    }
+
+    /* ---- elementos de la pantalla ---- */
+    const board = document.getElementById('board');
+    const vLevel = document.getElementById('vLevel');
+    const vMoves = document.getElementById('vMoves');
+    const vPairs = document.getElementById('vPairs');
+    const pillMoves = document.getElementById('pillMoves');
+    const overlay = document.getElementById('overlay');
+    const ovKicker = document.getElementById('ovKicker');
+    const ovTitle = document.getElementById('ovTitle');
+    const ovStars = document.getElementById('ovStars');
+    const ovText = document.getElementById('ovText');
+    const ovNote = document.getElementById('ovNote');
+    const ovActions = document.getElementById('ovActions');
+
+    const PURPLES = [
+      ['#8a4fd1','#5a2d91'], ['#7b3fb8','#4a2480'], ['#a35fe0','#6a35a8'],
+      ['#6d3aa8','#412070'], ['#9a58c9','#63308f']
+    ];
+    const RIBBONS = ['#ffd27a','#ff9fc8','#e6d6ff'];
+    const BOW_SVG = '<svg viewBox="0 0 100 58" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<g fill="currentColor">' +
+        '<path d="M50,42 C32,58 3,54 4,28 C5,6 34,2 50,42 Z"/>' +
+        '<path d="M50,42 C68,58 97,54 96,28 C95,6 66,2 50,42 Z"/>' +
+      '</g>' +
+      '<g fill="rgba(0,0,0,.2)">' +
+        '<path d="M46,38 C34,48 16,46 16,30 C17,17 34,14 46,38 Z"/>' +
+        '<path d="M54,38 C66,48 84,46 84,30 C83,17 66,14 54,38 Z"/>' +
+      '</g>' +
+      '<circle cx="50" cy="40" r="9" fill="currentColor" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/>' +
+    '</svg>';
+
+    /* ---- estado del juego ---- */
+    let levelIdx = 0, cards = [], first = null, busy = false, over = false;
+    let moves = 0, pairsFound = 0, timer = null;
+
+    function updateStats(){
+      const L = LEVELS[levelIdx];
+      vLevel.textContent = (levelIdx+1) + '/' + LEVELS.length;
+      vMoves.textContent = moves + '/' + L.moves;
+      vPairs.textContent = pairsFound + '/' + L.pairs;
+      pillMoves.classList.toggle('warn', L.moves - moves <= 3);
+    }
+
+    function startLevel(i){
+      clearTimeout(timer);
+      hideOverlay();
+      levelIdx = i;
+      const L = LEVELS[i];
+      moves = 0; pairsFound = 0; first = null; busy = false; over = false;
+
+      const pool = SYMBOLS.length >= L.pairs ? SYMBOLS : SYMBOLS.concat(SYMBOLS);
+      const picked = shuffle(pool).slice(0, L.pairs);
+      const deck = shuffle(picked.concat(picked));
+
+      board.innerHTML = '';
+      board.style.setProperty('--cols', L.cols);
+      cards = deck.map((sym, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'mcard';
+        const pc = PURPLES[idx % PURPLES.length];
+        b.style.setProperty('--c1', pc[0]);
+        b.style.setProperty('--c2', pc[1]);
+        b.style.setProperty('--rib', RIBBONS[idx % RIBBONS.length]);
+        b.innerHTML =
+          '<span class="mc-inner">' +
+            '<span class="mc-face mc-back"><span class="mc-bow">' + BOW_SVG + '</span><span class="mc-q">?</span></span>' +
+            '<span class="mc-face mc-front"></span>' +
+          '</span>';
+        const front = b.querySelector('.mc-front');
+        if(isImg(sym)){
+          const im = document.createElement('img');
+          im.src = sym; im.alt = ''; im.draggable = false;
+          front.appendChild(im);
+        }else{
+          front.textContent = sym;
+        }
+        const c = { el:b, sym, open:false, done:false };
+        b.setAttribute('aria-label', 'Carta ' + (idx+1) + ', boca abajo');
+        b.addEventListener('click', () => onCard(c, idx));
+        board.appendChild(b);
+        return c;
+      });
+      updateStats();
+    }
+
+    function setOpen(c, open, idx){
+      c.open = open;
+      c.el.classList.toggle('flipped', open);
+      const i = cards.indexOf(c) + 1;
+      c.el.setAttribute('aria-label', open && !isImg(c.sym) ? 'Carta ' + i + ': ' + c.sym : 'Carta ' + i + (open ? '' : ', boca abajo'));
+    }
+
+    function onCard(c){
+      if(busy || over || c.open || c.done) return;
+      setOpen(c, true);
+      if(!first){ first = c; return; }
+
+      const a = first, b = c;
+      first = null;
+      moves++;
+      updateStats();
+
+      if(a.sym === b.sym){
+        a.done = b.done = true;
+        a.el.classList.add('matched'); b.el.classList.add('matched');
+        a.el.disabled = b.el.disabled = true;
+        pairsFound++;
+        updateStats();
+        if(pairsFound === LEVELS[levelIdx].pairs){
+          over = true;
+          timer = setTimeout(levelWon, 700);
+        }else if(moves >= LEVELS[levelIdx].moves){
+          over = true;
+          timer = setTimeout(levelLost, 700);
+        }
+        return;
+      }
+
+      busy = true;
+      a.el.classList.add('wrong'); b.el.classList.add('wrong');
+      timer = setTimeout(() => {
+        setOpen(a, false); setOpen(b, false);
+        a.el.classList.remove('wrong'); b.el.classList.remove('wrong');
+        busy = false;
+        if(moves >= LEVELS[levelIdx].moves){
+          over = true;
+          timer = setTimeout(levelLost, 450);
+        }
+      }, LEVELS[levelIdx].peek);
+    }
+
+    /* ---- ventana de resultado ---- */
+    function starsHTML(n){
+      let h = '';
+      for(let i=1;i<=3;i++) h += i <= n ? '★' : '<span class="off">★</span>';
+      return h;
+    }
+    function showOverlay(o){
+      ovKicker.textContent = o.kicker || '';
+      ovTitle.textContent = o.title || '';
+      ovStars.innerHTML = o.stars != null ? starsHTML(o.stars) : '';
+      ovStars.style.display = o.stars != null ? '' : 'none';
+      ovText.textContent = o.text || '';
+      ovNote.textContent = o.note || '';
+      ovActions.innerHTML = '';
+      (o.buttons || []).forEach(bt => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn' + (bt.cls ? ' ' + bt.cls : '');
+        b.textContent = bt.label;
+        b.addEventListener('click', bt.onClick);
+        ovActions.appendChild(b);
+      });
+      overlay.classList.add('show');
+      const first = ovActions.querySelector('.btn');
+      if(first) first.focus({ preventScroll:true });
+    }
+    function hideOverlay(){ overlay.classList.remove('show'); }
+
+    function levelWon(){
+      const L = LEVELS[levelIdx];
+      const stars = moves <= L.star3 ? 3 : (moves <= L.star2 ? 2 : 1);
+      save.stars[levelIdx] = Math.max(save.stars[levelIdx] || 0, stars);
+      const last = levelIdx === LEVELS.length - 1;
+      if(!last) save.unlocked = Math.max(save.unlocked, levelIdx + 1);
+      persist();
+      confetti();
+
+      if(!last){
+        showOverlay({
+          kicker: 'Nivel ' + (levelIdx+1) + ' de ' + LEVELS.length,
+          title: '¡Nivel superado! 🎉',
+          stars,
+          text: 'Lo lograste en ' + moves + ' movimientos.',
+          note: 'Ahora viene uno más difícil 😏',
+          buttons: [
+            { label:'Siguiente nivel ➜', onClick: () => startLevel(levelIdx + 1) },
+            { label:'Repetir', cls:'ghost-dark', onClick: () => startLevel(levelIdx) }
+          ]
+        });
+      }else{
+        const total = save.stars.reduce((a,b) => a + (b||0), 0);
+        showOverlay({
+          kicker: 'Juego completado',
+          title: WIN_TITLE,
+          stars,
+          text: WIN_TEXT + '  (' + total + ' de ' + (LEVELS.length*3) + ' estrellas ⭐)',
+          note: WIN_NOTE,
+          buttons: [
+            { label:'Jugar otra vez', cls:'ghost-dark', onClick: () => startLevel(0) },
+            { label:'Volver al calendario', onClick: () => { location.href = VOLVER + location.search; } }
+          ]
+        });
+      }
+    }
+
+    function levelLost(){
+      const L = LEVELS[levelIdx];
+      showOverlay({
+        kicker: 'Nivel ' + (levelIdx+1) + ' de ' + LEVELS.length,
+        title: 'Se acabaron los movimientos 😅',
+        text: 'Encontraste ' + pairsFound + ' de ' + L.pairs + ' parejas. ¡Tú puedes, inténtalo otra vez!',
+        buttons: [ { label:'Intentar otra vez', onClick: () => startLevel(levelIdx) } ]
+      });
+    }
+
+    document.getElementById('btnRestart').addEventListener('click', () => startLevel(levelIdx));
+    window.addEventListener('keydown', e => { if(e.key === 'Escape' && overlay.classList.contains('show') && !over) hideOverlay(); });
+
+    startLevel(Math.min(save.unlocked, LEVELS.length - 1));
+  })();
+</script>
+
+</body>
+</html>
