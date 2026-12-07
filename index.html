@@ -245,6 +245,7 @@
   .card-text.frase p{
     font-style:italic; font-size:24px; text-align:center; line-height:1.6;
     border-left:3px solid var(--gold-soft); padding-left:16px; text-align:left;
+    white-space:pre-line;      /* respeta los \n para saltar de renglón */
   }
   .card-audio{ width:100%; margin:6px 0 18px; }
   .vale{
@@ -596,6 +597,10 @@
      Campos: title, paragraphs[], audio (ruta del mp3), note
      Para vales: type:'vale', title, paragraphs:[ "texto del vale" ]
 
+     FRASE (como el día 7):
+       type:'frase', title (opcional), paragraphs:['frase 1', 'frase 2', ...]
+       (cada texto sale con su barrita dorada; usa \n dentro del texto para saltar de renglón)
+
      JUEGO EN OTRA PÁGINA (como el día 5):
        type:'juego', link:'juego1.html'   (al tocar la casilla abre esa página)
 
@@ -666,9 +671,17 @@
       paragraphs: [
         'La realidad supero la ficción 💗👑💘'
       ]
+    },
+    7: {
+      type: 'frase',
+      title: '',
+      paragraphs: [
+        /* 👇 AQUÍ va la frase de la foto del libro (pégala entre comillas simples,
+           y usa \n para saltar de renglón). Si la dejas fuera, solo sale la de abajo. */
+        'No tiene idea de las veces que me ha salvado, solo por recordar como rie.'
+      ]
     }
-    /* 7: { type:'frase', paragraphs:['...'] },
-       8: { type:'cancion', title:'Nombre', artist:'Artista', audio:'cancion3.mp3', cover:'cancion3.jpg', lrc:'cancion3.lrc', paragraphs:[] },
+    /* 8: { type:'cancion', title:'Nombre', artist:'Artista', audio:'cancion3.mp3', cover:'cancion3.jpg', lrc:'cancion3.lrc', paragraphs:[] },
        ... */
   };
 
