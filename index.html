@@ -281,6 +281,9 @@
     font-size:27px; line-height:1.5; color:var(--wine);
     text-align:center; white-space:pre-line;
   }
+  /* ".card-text p" pisaba el margin:auto y dejaba los bloques pegados a la izquierda */
+  .card-text p.frase-quote{ margin:6px auto; }
+  .card-text p.frase-main{ margin:0 auto; }
   .frase-main::after{
     content:""; display:block; width:60px; height:2px; margin:18px auto 4px;
     background:linear-gradient(90deg, transparent, var(--gold-soft), transparent);
@@ -717,7 +720,7 @@
     },
     7: {
       type: 'frase',
-      title: '',
+      title: 'No es que muera de amor...',
       paragraphs: [
         `No es que muera de amor, muero de ti.
 Muero de ti, amor, de amor de ti,
