@@ -242,10 +242,48 @@
     font-size:21px; line-height:1.75;
   }
   .card-text p{ margin:0 0 18px; }
-  .card-text.frase p{
-    font-style:italic; font-size:24px; text-align:center; line-height:1.6;
-    border-left:3px solid var(--gold-soft); padding-left:16px; text-align:left;
-    white-space:pre-line;      /* respeta los \n para saltar de renglón */
+  /* ===== frases: cita del libro + tu mensaje ===== */
+  .card-text.frase{ text-align:center; }
+  .frase-mark,.frase-quote,.frase-orn,.frase-main{
+    opacity:0;
+    animation:fraseIn .9s ease forwards;
+    animation-delay:calc(var(--i, 0) * .25s);
+  }
+  @keyframes fraseIn{
+    from{ opacity:0; transform:translateY(10px); }
+    to{ opacity:1; transform:none; }
+  }
+  .frase-mark{
+    font-family:'Cormorant Garamond',serif; font-size:92px; line-height:.7;
+    height:46px; margin:8px 0 6px; color:var(--gold-soft);
+  }
+  .frase-quote{
+    max-width:440px; margin:6px auto; padding:20px 14px;
+    font-family:'Cormorant Garamond',serif; font-style:italic; font-weight:500;
+    font-size:23px; line-height:1.75; letter-spacing:.2px;
+    color:var(--ink); text-align:center; white-space:pre-line; text-wrap:balance;
+    border-top:1px solid rgba(212,175,106,.6);
+    border-bottom:1px solid rgba(212,175,106,.6);
+    background:linear-gradient(180deg, rgba(212,175,106,.10), rgba(212,175,106,.02) 50%, rgba(212,175,106,.10));
+  }
+  .frase-orn{
+    display:flex; align-items:center; justify-content:center; gap:14px;
+    max-width:300px; margin:22px auto; font-size:18px; line-height:1;
+  }
+  .frase-orn::before,.frase-orn::after{
+    content:""; flex:1; height:1px;
+    background:linear-gradient(90deg, transparent, var(--gold-soft));
+  }
+  .frase-orn::after{ background:linear-gradient(90deg, var(--gold-soft), transparent); }
+  .frase-main{
+    margin:0 auto; padding:2px 8px 4px; max-width:460px;
+    font-family:'Cormorant Garamond',serif; font-style:italic; font-weight:600;
+    font-size:27px; line-height:1.5; color:var(--wine);
+    text-align:center; white-space:pre-line;
+  }
+  .frase-main::after{
+    content:""; display:block; width:60px; height:2px; margin:18px auto 4px;
+    background:linear-gradient(90deg, transparent, var(--gold-soft), transparent);
   }
   .card-audio{ width:100%; margin:6px 0 18px; }
   .vale{
@@ -530,7 +568,9 @@
     .card-head{ padding:26px 22px 8px; }
     .card-body{ padding:14px 24px 26px; }
     .card-text{ font-size:18px; }
-    .card-text.frase p{ font-size:21px; }
+    .frase-mark{ font-size:78px; height:38px; }
+    .frase-quote{ font-size:18px; padding:16px 4px; }
+    .frase-main{ font-size:23px; }
     .card-title{ font-size:20px; }
     .status{ font-size:16px; }
     .lyr-line{ font-size:19px; }
@@ -543,6 +583,7 @@
   }
   @media (prefers-reduced-motion:reduce){
     .star,.flake,.gift.today{ animation:none !important; }
+    .frase-mark,.frase-quote,.frase-orn,.frase-main{ animation:none !important; opacity:1; }
   }
 </style>
 </head>
@@ -598,8 +639,9 @@
      Para vales: type:'vale', title, paragraphs:[ "texto del vale" ]
 
      FRASE (como el día 7):
-       type:'frase', title (opcional), paragraphs:['frase 1', 'frase 2', ...]
-       (cada texto sale con su barrita dorada; usa \n dentro del texto para saltar de renglón)
+       type:'frase', paragraphs:[ cita, cita, ..., mensaje ]
+       Todas salen como cita (con líneas doradas) menos la ÚLTIMA, que sale grande como tu mensaje.
+       Para varios renglones usa comillas invertidas ` ` y escribe con saltos de línea normales.
 
      JUEGO EN OTRA PÁGINA (como el día 5):
        type:'juego', link:'juego1.html'   (al tocar la casilla abre esa página)
@@ -676,8 +718,13 @@
       type: 'frase',
       title: '',
       paragraphs: [
-        /* 👇 AQUÍ va la frase de la foto del libro (pégala entre comillas simples,
-           y usa \n para saltar de renglón). Si la dejas fuera, solo sale la de abajo. */
+
+        `No es que muera de amor...
+No es que muera de amor, muero de ti.
+Muero de ti, amor, de amor de ti,
+de urgencia mía de mi piel de ti,
+de mi alma de ti y de mi boca 
+y del insoportable que yo soy sin ti.`
         'No tiene idea de las veces que me ha salvado, solo por recordar como rie.'
       ]
     }
@@ -1330,6 +1377,30 @@
   }
 
   /* =====================================================
+     FRASE: cita (líneas doradas) + tu mensaje al final
+  ===================================================== */
+  function renderFrase(box, paras){
+    const list = (paras || []).map(t => String(t).trim()).filter(Boolean);
+    if(!list.length) return;
+    let i = 0;
+    const add = el => { el.style.setProperty('--i', i++); box.appendChild(el); };
+    const mark = document.createElement('div');
+    mark.className = 'frase-mark'; mark.setAttribute('aria-hidden','true'); mark.textContent = '“';
+    add(mark);
+    list.forEach((txt, k) => {
+      if(k > 0){
+        const o = document.createElement('div');
+        o.className = 'frase-orn'; o.setAttribute('aria-hidden','true'); o.textContent = '💜';
+        add(o);
+      }
+      const p = document.createElement('p');
+      p.className = (k === list.length - 1) ? 'frase-main' : 'frase-quote';
+      p.textContent = txt;
+      add(p);
+    });
+  }
+
+  /* =====================================================
      ABRIR UNA CASILLA
   ===================================================== */
   const overlay = document.getElementById('overlay');
@@ -1397,11 +1468,15 @@
       note.textContent = d.note || 'Mándame una captura de este vale para canjearlo 💜';
       cardExtra.appendChild(note);
     }else{
-      (d.paragraphs || []).forEach(txt => {
-        const p = document.createElement('p');
-        p.textContent = txt;
-        cardText.appendChild(p);
-      });
+      if(d.type === 'frase'){
+        renderFrase(cardText, d.paragraphs);
+      }else{
+        (d.paragraphs || []).forEach(txt => {
+          const p = document.createElement('p');
+          p.textContent = txt;
+          cardText.appendChild(p);
+        });
+      }
       if(d.note && d.type !== 'raspa' && !(d.type === 'reto' && d.steps)){
         const note = document.createElement('div');
         note.className = 'vale-note';
