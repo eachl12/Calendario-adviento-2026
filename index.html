@@ -629,7 +629,84 @@
   .inv-note{ opacity:0; transition:opacity .6s ease .2s; margin-top:12px; }
   .inv.accepted .inv-note{ opacity:1; }
 
+  /* ===== frascos de abrazos ===== */
+  .frascos{ text-align:center; margin:2px 0 8px; }
+  .frascos-intro{
+    font-style:italic; font-size:20px; color:var(--wine);
+    max-width:440px; margin:4px auto 16px; line-height:1.5;
+  }
+  .frascos-grid{
+    display:grid; grid-template-columns:repeat(3,1fr);
+    gap:14px 8px; max-width:460px; margin:0 auto;
+  }
+  .jar{
+    position:relative; display:flex; flex-direction:column; align-items:center; gap:4px;
+    padding:6px 2px 4px; border:none; background:none; cursor:pointer;
+    font-family:'Cormorant Garamond',serif; color:var(--wine);
+    transition:transform .2s ease;
+  }
+  .jar:hover{ transform:translateY(-3px); }
+  .jar:active{ transform:scale(.95); }
+  .jar:focus-visible{ outline:3px solid var(--gold-soft); outline-offset:2px; border-radius:12px; }
+  .jar svg{ width:78%; max-width:96px; height:auto; display:block; overflow:visible; filter:drop-shadow(0 4px 5px rgba(80,50,20,.25)); }
+  .jar .lid{ transform-box:fill-box; transform-origin:0% 100%; transition:transform .35s ease; }
+  .jar.opened .lid{ transform:rotate(-14deg) translate(-3px,-4px); }
+  .jar.sel{ transform:translateY(-5px); }
+  .jar.sel svg{ filter:drop-shadow(0 0 8px rgba(255,210,122,.95)) drop-shadow(0 4px 5px rgba(80,50,20,.25)); }
+  .jar-lb{ font-size:16px; font-weight:600; line-height:1.15; }
+  .jar-badge{
+    position:absolute; top:2px; right:10%; font-size:15px; line-height:1; display:none;
+  }
+  .jar.opened .jar-badge{ display:block; }
+  .frasco-note{
+    position:relative; max-width:460px; margin:20px auto 0; padding:22px 20px 20px;
+    background:#fffaeb; border:1px solid var(--gold-soft); border-radius:6px;
+    box-shadow:0 8px 18px rgba(80,50,20,.16);
+    animation:noteIn .5s ease;
+  }
+  @keyframes noteIn{ from{ opacity:0; transform:translateY(12px) rotate(-1deg); } to{ opacity:1; transform:none; } }
+  .frasco-note.empty{ background:transparent; border:2px dashed rgba(122,90,48,.35); box-shadow:none; animation:none; }
+  .frasco-note-title{
+    font-family:'Cinzel',serif; font-size:15px; letter-spacing:3px; text-transform:uppercase;
+    color:var(--wine); margin-bottom:12px;
+  }
+  .frasco-note-text{
+    font-family:'Cormorant Garamond',serif; font-style:italic; font-weight:500;
+    font-size:22px; line-height:1.6; color:var(--ink); white-space:pre-line;
+  }
+  .frasco-note.empty .frasco-note-text{ font-size:19px; opacity:.75; }
+  .frasco-final{
+    position:relative; max-width:460px; margin:22px auto 0; padding:24px 20px 22px;
+    border-radius:14px;
+  }
+  .frasco-final.locked{
+    border:2px dashed rgba(122,90,48,.4); background:rgba(255,250,235,.45);
+  }
+  .frasco-final.locked .frasco-final-text{ font-size:18px; opacity:.75; white-space:normal; }
+  .frasco-final.open{
+    border:2px solid var(--gold-soft);
+    background:linear-gradient(135deg,#fffaeb,#f6ecff 60%,#fff0c8);
+    box-shadow:0 8px 20px rgba(80,50,20,.18), inset 0 0 0 5px rgba(255,250,235,.9), inset 0 0 0 6px rgba(212,175,106,.5);
+  }
+  .frasco-final.pop{ animation:couponPop .6s ease; }
+  .frasco-final-title{
+    font-family:'Cinzel',serif; font-size:16px; letter-spacing:3px; text-transform:uppercase;
+    color:var(--wine); margin-bottom:12px;
+  }
+  .frasco-final-text{
+    font-family:'Cormorant Garamond',serif; font-style:italic; font-weight:500;
+    font-size:22px; line-height:1.65; color:var(--ink); white-space:pre-line;
+  }
+  .frascos-count{
+    margin-top:14px; font-family:'Cinzel',serif; font-size:13px;
+    letter-spacing:3px; color:var(--wine); opacity:.85;
+  }
+
   @media (max-width:480px){
+    .frascos-intro{ font-size:18px; }
+    .jar-lb{ font-size:14px; }
+    .frasco-note-text{ font-size:19px; }
+    .frasco-final-text{ font-size:19px; }
     .inv-card{ padding:22px 14px 20px; }
     .inv-event{ font-size:23px; }
     .inv-day{ font-size:29px; }
@@ -811,6 +888,28 @@ y del insoportable que yo soy sin ti.`,
       mensaje: 'Para que comamos algo rico y salgamos un ratito mi linda 💗👑',
       boton: 'Sí, acepto 💜',
       doneNote: '¡Confirmado! 🎄 Ya no puede decir que no JAJAJA mentira, te amooo 💜'
+    },
+    9: {
+      type: 'frascos',
+      title: 'Frascos de abrazos 🫙',
+      intro: 'Ábralos cuando los necesite, mi niña. Cada frasco guarda algo para ese momento 💜',
+      frascos: [
+        { icon:'😊', label:'Cuando este feliz', color:'#ffd27a',
+          texto:'Sonría y pásela bonito, y si anda de muy buenas hasta fotito o videito puede mandarme, mi princesita. Y sonría mucho, porque ya sabe que solo por ser usted es un 10, y cuando sonríe los números se vuelven infinitos 💗♾️' },
+        { icon:'😢', label:'Cuando este triste', color:'#8fb8ff',
+          texto:'No se me achicopale, mi cielo, recuerde que todo siempre va a estar bien. Siempre, siempre que usted necesite puede llamarme o contarme qué le pasa, y siempre vamos a buscar cómo solucionarlo, o simplemente podemos comer sushi para que se alegre un poquito 💗👑' },
+        { icon:'😠', label:'Cuando este enojada', color:'#ff8a80',
+          texto:'No sea brava, mi linda, y no diga cosas que a veces solo las dice cuando está enojada pero realmente no las siente así. Tómese un respiro, coma alguito y sonría, porque de todos modos, para su desgracia, hasta enojada sos preciosa, y por algo va a ser la mejor mamá del mundo, bastante enojona pero la mejor siempre 💗❤️‍🩹' },
+        { icon:'😤', label:'Cuando este frustrada', color:'#ffb066',
+          texto:'No se bloquee, siempre se lo dije: usted es súper pilas y siempre puede buscar una solución correcta por más difícil que sea. Pero nunca se bloquee, porque cuando se bloquea pierde todas sus ideas. Y sabe que siempre que necesite ayuda en algo, aquí estoy, mi niña 💗💕' },
+        { icon:'😞', label:'Cuando se sienta sola', color:'#c9b3ff',
+          texto:'Recuerde que nunca lo está, siempre tiene a su familia y siempre me tiene a mí. Quizás no sea mucho, pero aquí estaré siempre a pesar de todo. Y recuerde que siempre que lo necesite puede hacerme una llamadita, así como lo hizo estos días, por mí encantado, mi flaquita. Recuerde que nunca va a estar sola 💗💝' },
+        { icon:'🤔', label:'Cuando no sepa qué hacer', color:'#9be0b4',
+          texto:'Cuando a veces ni usted misma sepa qué tiene, cuando no sepa qué hacer en cualquier cosa, recuerde que ahí estoy yo: una llamadita, un mensajito, y siempre voy a estar ahí para usted pase lo que pase. Te amoooo, mi princesita 💗👸🏼' }
+      ],
+      lockedHint: 'Abra los 6 frasquitos y se desbloquea un mensajito más 🔒',
+      finalTitle: 'Un mensajito más 💌',
+      finalTexto: 'La idea de esto también es recordarle que siempre, estés como estés, y estemos como estemos, siempre estaré ahí para usted, el primero en aplaudirle y el primero en abrazarla si lo necesita. Espero lo sepa siempre, mi princesita.\n\nTe amo al infinito y más allá, de aquí a la luna a pasitos de tortuga, de aquí al sol a pasitos de caracol, y aunque el mundo deje de existir, en ese agujero negro que quede, siempre va a existir mi amor por usted. 💗❤️‍🩹👸🏼👑💝💕💘♾️💓'
     }
     /* 8: { type:'cancion', title:'Nombre', artist:'Artista', audio:'cancion3.mp3', cover:'cancion3.jpg', lrc:'cancion3.lrc', paragraphs:[] },
        ... (acuérdate: pon una coma después del } del día 7 cuando agregues el 8) */
@@ -818,7 +917,7 @@ y del insoportable que yo soy sin ti.`,
 
   const TYPE_LABEL = {
     carta:'Carta', frase:'Frase', cancion:'Canción', voz:'Nota de voz',
-    reto:'Reto del día', vale:'Vale', juego:'Juego', raspa:'Raspa y descubre', invitacion:'Invitación', pendiente:'Sorpresa'
+    reto:'Reto del día', vale:'Vale', juego:'Juego', raspa:'Raspa y descubre', invitacion:'Invitación', frascos:'Frascos de abrazos', pendiente:'Sorpresa'
   };
 
   /* =====================================================
@@ -879,6 +978,16 @@ y del insoportable que yo soy sin ti.`,
   function markInv(n){
     invDone[n] = true;
     try{ localStorage.setItem('adviento_inv', JSON.stringify(invDone)); }catch(e){}
+  }
+  let frascosDone = {};
+  try{ frascosDone = JSON.parse(localStorage.getItem('adviento_frascos') || '{}'); }catch(e){ frascosDone = {}; }
+  if(new URLSearchParams(location.search).get('reiniciar')){
+    frascosDone = {};
+    try{ localStorage.removeItem('adviento_frascos'); }catch(e){}
+  }
+  function saveFrascos(n, arr){
+    frascosDone[n] = arr;
+    try{ localStorage.setItem('adviento_frascos', JSON.stringify(frascosDone)); }catch(e){}
   }
   function saveReto(n, arr){
     retoDone[n] = arr;
@@ -1525,6 +1634,98 @@ y del insoportable que yo soy sin ti.`,
   }
 
   /* =====================================================
+     FRASCOS DE ABRAZOS (tocas uno y sale su notita)
+  ===================================================== */
+  function jarSVG(color, icon){
+    return '<svg viewBox="0 0 100 124" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<path d="M22 56 H78 V106 Q78 116 68 116 H32 Q22 116 22 106 Z" style="fill:' + color + '" opacity=".88"/>' +
+      '<path d="M22 56 Q36 50 50 56 T78 56 V60 H22 Z" style="fill:#fff" opacity=".25"/>' +
+      '<path d="M22 32 Q22 27 30 27 H70 Q78 27 78 32 V106 Q78 116 68 116 H32 Q22 116 22 106 Z" fill="rgba(255,255,255,.28)" stroke="rgba(122,90,48,.55)" stroke-width="2"/>' +
+      '<rect x="31" y="18" width="38" height="10" rx="2" fill="rgba(255,255,255,.35)" stroke="rgba(122,90,48,.55)" stroke-width="2"/>' +
+      '<path d="M29 36 V100" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/>' +
+      '<text x="50" y="94" text-anchor="middle" font-size="30">' + icon + '</text>' +
+      '<g class="lid"><rect x="26" y="4" width="48" height="15" rx="4" fill="#d4af6a" stroke="#a8802f" stroke-width="2"/>' +
+      '<rect x="26" y="9" width="48" height="3" fill="#fff" opacity=".35"/></g>' +
+    '</svg>';
+  }
+
+  function buildFrascos(n, d){
+    const jars = d.frascos || [];
+    const wrap = document.createElement('div');
+    wrap.className = 'frascos';
+    wrap.innerHTML =
+      '<div class="frascos-intro"></div>' +
+      '<div class="frascos-grid"></div>' +
+      '<div class="frasco-note empty"><div class="frasco-note-text">Toca un frasco para abrirlo 👆</div></div>' +
+      '<div class="frascos-count"></div>' +
+      '<div class="frasco-final"></div>';
+    wrap.querySelector('.frascos-intro').textContent = d.intro || '';
+    const gridEl = wrap.querySelector('.frascos-grid');
+    const note = wrap.querySelector('.frasco-note');
+    const count = wrap.querySelector('.frascos-count');
+    const finalEl = wrap.querySelector('.frasco-final');
+
+    const saved = Array.isArray(frascosDone[n]) ? frascosDone[n] : [];
+    const opened = jars.map((_, i) => !!saved[i]);
+    const btns = [];
+    let wasAll = jars.length > 0 && opened.every(Boolean);
+
+    function updateCount(fromClick){
+      const k = opened.filter(Boolean).length;
+      count.textContent = k + ' de ' + jars.length + ' abiertos 💜';
+      const all = jars.length > 0 && k === jars.length;
+      finalEl.innerHTML = '<div class="frasco-final-title"></div><div class="frasco-final-text"></div>';
+      const ft = finalEl.querySelector('.frasco-final-title'), fx = finalEl.querySelector('.frasco-final-text');
+      if(all){
+        finalEl.className = 'frasco-final open';
+        ft.textContent = d.finalTitle || 'Un mensajito más 💌';
+        fx.textContent = d.finalTexto || '';
+        if(fromClick && !wasAll){
+          finalEl.classList.add('pop');
+          confetti(finalEl, ['💜','✨','💗','👑','♾️','💝']);
+          setTimeout(() => { try{ finalEl.scrollIntoView({ behavior:'smooth', block:'nearest' }); }catch(e){} }, 900);
+        }
+      }else{
+        finalEl.className = 'frasco-final locked';
+        ft.remove();
+        fx.textContent = d.lockedHint || 'Abre todos los frascos para desbloquear un mensajito más 🔒';
+      }
+      wasAll = all;
+    }
+
+    jars.forEach((j, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'jar' + (opened[i] ? ' opened' : '');
+      b.style.setProperty('--jc', j.color || '#c9b3ff');
+      b.innerHTML = jarSVG(j.color || '#c9b3ff', j.icon || '💗') +
+        '<span class="jar-lb"></span><span class="jar-badge" aria-hidden="true">💜</span>';
+      b.querySelector('.jar-lb').textContent = j.label || '';
+      b.setAttribute('aria-label', j.label || ('Frasco ' + (i+1)));
+      b.addEventListener('click', () => {
+        btns.forEach(x => x.classList.remove('sel'));
+        b.classList.add('sel', 'opened');
+        if(!opened[i]){ opened[i] = true; saveFrascos(n, opened.slice()); }
+        updateCount(true);
+        const fresh = note.cloneNode(false);
+        fresh.className = 'frasco-note';
+        fresh.innerHTML = '<div class="frasco-note-title"></div><div class="frasco-note-text"></div>';
+        fresh.querySelector('.frasco-note-title').textContent = (j.icon || '') + ' ' + (j.label || '');
+        fresh.querySelector('.frasco-note-text').textContent = j.texto || '';
+        note.replaceWith(fresh);
+        noteRef = fresh;
+        setTimeout(() => { try{ fresh.scrollIntoView({ behavior:'smooth', block:'nearest' }); }catch(e){} }, 60);
+        confetti(gridEl.parentNode.querySelector('.frasco-note'), ['💜','✨','💗']);
+      });
+      gridEl.appendChild(b);
+      btns.push(b);
+    });
+    let noteRef = note;
+    updateCount();
+    return wrap;
+  }
+
+  /* =====================================================
      FRASE: cita (líneas doradas) + tu mensaje al final
   ===================================================== */
   function renderFrase(box, paras){
@@ -1588,6 +1789,8 @@ y del insoportable que yo soy sin ti.`,
       cardMedia.appendChild(buildScratch(n, d));
     }else if(d.type === 'invitacion'){
       cardMedia.appendChild(buildInvitacion(n, d));
+    }else if(d.type === 'frascos'){
+      cardMedia.appendChild(buildFrascos(n, d));
     }else if(d.type === 'reto' && d.steps){
       cardMedia.appendChild(buildReto(n, d));
     }else if(d.type === 'cancion' && d.audio && d.cover){
