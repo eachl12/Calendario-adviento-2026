@@ -702,7 +702,93 @@
     letter-spacing:3px; color:var(--wine); opacity:.85;
   }
 
+  /* ===== nota de voz (escena nocturna) ===== */
+  .voz{ margin:2px 0 8px; }
+  .voz-scene{
+    position:relative; overflow:hidden; max-width:480px; margin:4px auto 0;
+    padding:26px 18px 22px; border-radius:18px; text-align:center; color:#fff;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(255,159,200,.28), transparent 55%),
+      radial-gradient(ellipse at 90% 100%, rgba(138,79,209,.45), transparent 60%),
+      linear-gradient(180deg,#160a2e 0%,#2d1457 55%,#4a2080 100%);
+    box-shadow:0 12px 28px rgba(30,10,60,.45), inset 0 0 0 1px rgba(255,210,122,.25);
+  }
+  .voz-scene > *{ position:relative; z-index:2; }
+  .voz-star{
+    position:absolute !important; z-index:1 !important; background:#fff; border-radius:50%;
+    box-shadow:0 0 5px 1px rgba(255,255,255,.6);
+    animation:twinkle ease-in-out infinite;
+  }
+  .voz-blob{
+    position:absolute !important; z-index:1 !important; width:220px; height:220px; border-radius:50%;
+    filter:blur(26px); opacity:.55; pointer-events:none;
+    animation:vozDrift 9s ease-in-out infinite alternate;
+  }
+  .voz-blob.b1{ left:-60px; top:-40px; background:radial-gradient(circle, rgba(255,159,200,.7), transparent 65%); }
+  .voz-blob.b2{ right:-70px; bottom:-60px; background:radial-gradient(circle, rgba(163,95,224,.8), transparent 65%); animation-delay:-4s; }
+  @keyframes vozDrift{ from{ transform:translate(0,0) scale(1); } to{ transform:translate(26px,18px) scale(1.18); } }
+  .voz-moon{ position:absolute !important; top:12px; right:16px; font-size:26px; opacity:.9; z-index:2 !important; }
+  .voz-kicker{
+    font-family:'Cinzel',serif; font-size:13px; letter-spacing:6px; color:var(--gold); opacity:.95;
+  }
+  .voz-btn-wrap{ position:relative; width:104px; height:104px; margin:22px auto 20px; }
+  .voz-btn-wrap::before,.voz-btn-wrap::after{
+    content:""; position:absolute; inset:0; border-radius:50%;
+    border:2px solid rgba(255,210,122,.55); opacity:0; pointer-events:none;
+  }
+  .voz.playing .voz-btn-wrap::before{ animation:vozRing 2.4s ease-out infinite; }
+  .voz.playing .voz-btn-wrap::after{ animation:vozRing 2.4s ease-out infinite 1.2s; }
+  @keyframes vozRing{ 0%{ transform:scale(1); opacity:.7; } 100%{ transform:scale(1.7); opacity:0; } }
+  .voz-btn{
+    position:relative; z-index:2; width:104px; height:104px; border-radius:50%;
+    border:none; cursor:pointer; padding:0; color:#fff;
+    background:linear-gradient(150deg,#b97bf0,#6a35a8);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 0 0 5px rgba(255,255,255,.1), 0 10px 26px rgba(0,0,0,.45), 0 0 30px rgba(180,120,255,.55);
+    transition:transform .15s ease;
+  }
+  .voz-btn:active{ transform:scale(.93); }
+  .voz-btn:focus-visible{ outline:3px solid var(--gold); outline-offset:4px; }
+  .voz-btn svg{ width:42px; height:42px; fill:currentColor; display:block; }
+  .voz-btn .ic-pause{ display:none; }
+  .voz.playing .voz-btn .ic-play{ display:none; }
+  .voz.playing .voz-btn .ic-pause{ display:block; }
+  .voz-wave{
+    display:flex; align-items:center; justify-content:space-between; gap:2px;
+    height:74px; max-width:400px; margin:0 auto; cursor:pointer; touch-action:pan-y;
+    -webkit-user-select:none; user-select:none;
+  }
+  .voz-wave:focus-visible{ outline:2px solid var(--gold); outline-offset:6px; border-radius:6px; }
+  .vbar{
+    flex:1; min-width:2px; border-radius:3px; background:rgba(230,214,255,.38);
+    transform-origin:center; transition:background .25s ease;
+  }
+  .vbar.done{ background:linear-gradient(180deg,#ffe9a8,#ffb86b); }
+  .voz.playing .vbar{ animation:vbar 1.1s ease-in-out infinite; animation-delay:var(--d,0s); }
+  @keyframes vbar{ 0%,100%{ transform:scaleY(1); } 50%{ transform:scaleY(.55); } }
+  .voz-times{
+    display:flex; justify-content:space-between; max-width:400px; margin:8px auto 0;
+    font-family:'Cormorant Garamond',serif; font-weight:600; font-size:16px;
+    font-variant-numeric:tabular-nums; color:var(--lav);
+  }
+  .voz-hint{
+    font-family:'Cormorant Garamond',serif; font-style:italic; font-size:20px;
+    line-height:1.5; color:#ffe9c0; margin:16px auto 0; max-width:360px;
+  }
+  .vheart{
+    position:absolute !important; bottom:-24px; z-index:3 !important; line-height:1; pointer-events:none;
+    animation:vozRise linear forwards;
+  }
+  @keyframes vozRise{
+    0%{ transform:translateY(0) translateX(0) scale(.7); opacity:0; }
+    12%{ opacity:.95; }
+    100%{ transform:translateY(var(--rise,-320px)) translateX(var(--sway,20px)) scale(1.1); opacity:0; }
+  }
+
   @media (max-width:480px){
+    .voz-scene{ padding:24px 12px 20px; }
+    .voz-hint{ font-size:18px; }
+    .voz-wave{ height:64px; }
     .frascos-intro{ font-size:18px; }
     .jar-lb{ font-size:14px; }
     .frasco-note-text{ font-size:19px; }
@@ -731,6 +817,7 @@
     .coupon{ padding:28px 18px 26px; }
   }
   @media (prefers-reduced-motion:reduce){
+    .voz-star,.voz-blob,.vbar,.voz-btn-wrap::before,.voz-btn-wrap::after{ animation:none !important; }
     .star,.flake,.gift.today{ animation:none !important; }
     .frase-mark,.frase-quote,.frase-orn,.frase-main{ animation:none !important; opacity:1; }
   }
@@ -910,6 +997,14 @@ y del insoportable que yo soy sin ti.`,
       lockedHint: 'Abra los 6 frasquitos y se desbloquea un mensajito más 🔒',
       finalTitle: 'Un mensajito más 💌',
       finalTexto: 'La idea de esto también es recordarle que siempre, estés como estés, y estemos como estemos, siempre estaré ahí para usted, el primero en aplaudirle y el primero en abrazarla si lo necesita. Espero lo sepa siempre, mi princesita.\n\nTe amo al infinito y más allá, de aquí a la luna a pasitos de tortuga, de aquí al sol a pasitos de caracol, y aunque el mundo deje de existir, en ese agujero negro que quede, siempre va a existir mi amor por usted. 💗❤️‍🩹👸🏼👑💝💕💘♾️💓'
+    }
+    ,
+    10: {
+      type: 'voz',
+      title: 'Una notita de voz 🎧',
+      audio: 'audio1.mp3',
+      hint: 'Póngase audífonos, mi niña, y dele play 💜',
+      endNote: 'Te amo, mi princesita 💗👑'
     }
     /* 8: { type:'cancion', title:'Nombre', artist:'Artista', audio:'cancion3.mp3', cover:'cancion3.jpg', lrc:'cancion3.lrc', paragraphs:[] },
        ... (acuérdate: pon una coma después del } del día 7 cuando agregues el 8) */
@@ -1726,6 +1821,154 @@ y del insoportable que yo soy sin ti.`,
   }
 
   /* =====================================================
+     NOTA DE VOZ (escena nocturna con onda)
+  ===================================================== */
+  function buildVoz(d){
+    const N = 44;
+    const wrap = document.createElement('div');
+    wrap.className = 'voz';
+    wrap.innerHTML =
+      '<div class="voz-scene">' +
+        '<div class="voz-blob b1"></div><div class="voz-blob b2"></div>' +
+        '<div class="voz-moon" aria-hidden="true">🌙</div>' +
+        '<div class="voz-kicker">PARA TI</div>' +
+        '<div class="voz-btn-wrap">' +
+          '<button class="voz-btn" type="button" aria-label="Reproducir o pausar la nota de voz">' +
+            '<svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>' +
+            '<svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>' +
+          '</button>' +
+        '</div>' +
+        '<div class="voz-wave" role="slider" tabindex="0" aria-label="Avance de la nota de voz" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>' +
+        '<div class="voz-times"><span class="v-cur">0:00</span><span class="v-dur">0:00</span></div>' +
+        '<div class="voz-hint"></div>' +
+      '</div>';
+
+    const scene = wrap.querySelector('.voz-scene');
+    const btn   = wrap.querySelector('.voz-btn');
+    const wave  = wrap.querySelector('.voz-wave');
+    const cur   = wrap.querySelector('.v-cur');
+    const dur   = wrap.querySelector('.v-dur');
+    const hint  = wrap.querySelector('.voz-hint');
+    hint.textContent = d.hint || 'Póngase audífonos y dele play 💜';
+
+    for(let i=0;i<26;i++){
+      const st = document.createElement('span');
+      st.className = 'voz-star';
+      const sz = rand(1.2,2.6);
+      st.style.cssText = 'width:'+sz+'px;height:'+sz+'px;left:'+rand(0,100)+'%;top:'+rand(0,100)+'%;' +
+        'animation-duration:'+rand(2,5)+'s;animation-delay:-'+rand(0,5)+'s;';
+      st.style.setProperty('--min-o', rand(.15,.3));
+      st.style.setProperty('--max-o', rand(.6,.95));
+      scene.insertBefore(st, scene.firstChild);
+    }
+
+    const bars = [];
+    for(let i=0;i<N;i++){
+      const h = Math.max(14, Math.min(100, 22 + 55*Math.abs(Math.sin(i*0.55)*Math.cos(i*0.17+1)) + (i*7 % 5)*4));
+      const b = document.createElement('span');
+      b.className = 'vbar';
+      b.style.height = h + '%';
+      b.style.setProperty('--d', ((i % 9) * 0.12) + 's');
+      wave.appendChild(b);
+      bars.push(b);
+    }
+
+    const audio = document.createElement('audio');
+    audio.preload = 'metadata';
+    audio.style.display = 'none';
+    audio.src = d.audio;
+    wrap.appendChild(audio);
+
+    function setDuration(){
+      if(isFinite(audio.duration) && audio.duration > 0) dur.textContent = fmtTime(audio.duration);
+    }
+    function paint(){
+      const t = audio.currentTime, D = audio.duration;
+      cur.textContent = fmtTime(t);
+      const ratio = (isFinite(D) && D > 0) ? Math.min(1, t / D) : 0;
+      const k = Math.round(ratio * N);
+      bars.forEach((b, i) => b.classList.toggle('done', i < k));
+      wave.setAttribute('aria-valuenow', String(Math.round(ratio*100)));
+    }
+    audio.addEventListener('loadedmetadata', () => { setDuration(); paint(); });
+    audio.addEventListener('durationchange', setDuration);
+    audio.addEventListener('timeupdate', paint);
+    audio.addEventListener('seeked', paint);
+
+    let hearts = 0, raf = 0;
+    function spawnHeart(){
+      const el = document.createElement('span');
+      el.className = 'vheart';
+      el.textContent = ['💜','💗','✨','🤍','💜'][Math.floor(Math.random()*5)];
+      el.style.left = rand(6,92) + '%';
+      el.style.fontSize = rand(14,24) + 'px';
+      el.style.animationDuration = rand(4,7) + 's';
+      el.style.setProperty('--sway', rand(-40,40) + 'px');
+      el.style.setProperty('--rise', -Math.round(scene.clientHeight * rand(.7,1)) + 'px');
+      scene.appendChild(el);
+      el.addEventListener('animationend', () => el.remove());
+    }
+    function startHearts(){
+      if(hearts) return;
+      if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      spawnHeart();
+      hearts = setInterval(() => { if(!wrap.isConnected){ stopHearts(); return; } spawnHeart(); }, 700);
+    }
+    function stopHearts(){ clearInterval(hearts); hearts = 0; }
+    function loop(){
+      cancelAnimationFrame(raf);
+      const step = () => { paint(); if(!audio.paused) raf = requestAnimationFrame(step); };
+      raf = requestAnimationFrame(step);
+    }
+
+    function toggle(){
+      if(audio.paused){
+        const pr = audio.play();
+        if(pr && pr.catch) pr.catch(() => showToast('No se pudo reproducir el audio 😢'));
+      }else{
+        audio.pause();
+      }
+    }
+    btn.addEventListener('click', toggle);
+    audio.addEventListener('play', () => {
+      wrap.classList.add('playing');
+      hint.textContent = d.hint || 'Póngase audífonos y dele play 💜';
+      startHearts(); loop();
+    });
+    audio.addEventListener('pause', () => { wrap.classList.remove('playing'); stopHearts(); });
+    audio.addEventListener('ended', () => {
+      wrap.classList.remove('playing'); stopHearts();
+      audio.currentTime = 0; paint();
+      if(d.endNote) hint.textContent = d.endNote;
+    });
+    audio.addEventListener('error', () => showToast('No se pudo cargar el audio 😢'));
+
+    /* buscar tocando o arrastrando la onda */
+    let dragging = false;
+    function seekFrom(x){
+      const D = audio.duration;
+      if(!isFinite(D) || D <= 0) return;
+      const r = wave.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (x - r.left) / r.width));
+      audio.currentTime = ratio * D;
+      paint();
+    }
+    wave.addEventListener('pointerdown', e => {
+      dragging = true;
+      try{ wave.setPointerCapture(e.pointerId); }catch(err){}
+      seekFrom(e.clientX);
+    });
+    wave.addEventListener('pointermove', e => { if(dragging) seekFrom(e.clientX); });
+    ['pointerup','pointercancel'].forEach(ev => wave.addEventListener(ev, () => { dragging = false; }));
+    wave.addEventListener('keydown', e => {
+      if(e.key === 'ArrowRight'){ audio.currentTime = Math.min((audio.duration || 0), audio.currentTime + 5); e.preventDefault(); }
+      else if(e.key === 'ArrowLeft'){ audio.currentTime = Math.max(0, audio.currentTime - 5); e.preventDefault(); }
+      else if(e.key === ' ' || e.key === 'Enter'){ toggle(); e.preventDefault(); }
+    });
+    return wrap;
+  }
+
+  /* =====================================================
      FRASE: cita (líneas doradas) + tu mensaje al final
   ===================================================== */
   function renderFrase(box, paras){
@@ -1791,6 +2034,8 @@ y del insoportable que yo soy sin ti.`,
       cardMedia.appendChild(buildInvitacion(n, d));
     }else if(d.type === 'frascos'){
       cardMedia.appendChild(buildFrascos(n, d));
+    }else if(d.type === 'voz' && d.audio){
+      cardMedia.appendChild(buildVoz(d));
     }else if(d.type === 'reto' && d.steps){
       cardMedia.appendChild(buildReto(n, d));
     }else if(d.type === 'cancion' && d.audio && d.cover){
