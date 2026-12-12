@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atrapa corazones 💜</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cinzel:wght@400;500;600;700&family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night-top:#160a2e;
+    --night-mid:#2d1457;
+    --night-low:#4a2080;
+    --gold:#ffd27a;
+    --gold-soft:#d4af6a;
+    --lav:#e6d6ff;
+    --pink:#ff9fc8;
+    --parchment:#f6f1e2;
+    --parchment-edge:#ded1ac;
+    --ink:#3a2f22;
+    --wine:#7a5230;
+    --deep:#3b1c6e;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  html,body{
+    margin:0; padding:0;
+    min-height:100%;
+    background:linear-gradient(180deg,var(--night-top) 0%,var(--night-mid) 55%,var(--night-low) 100%);
+    background-attachment:fixed;
+    font-family:'EB Garamond',serif;
+    color:#fff;
+  }
+  body{ overflow-x:hidden; }
+
+  /* ===== fondo: estrellas y nieve (igual que el calendario) ===== */
+  .sky{ position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+  .star{
+    position:absolute; background:#fff; border-radius:50%;
+    box-shadow:0 0 4px 1px rgba(255,255,255,.6);
+    animation:twinkle ease-in-out infinite;
+  }
+  @keyframes twinkle{
+    0%,100%{ opacity:var(--min-o,.2); transform:scale(1); }
+    50%{ opacity:var(--max-o,.9); transform:scale(1.4); }
+  }
+  .flake{
+    position:absolute; top:-6vh;
+    color:#fff; opacity:.8;
+    animation:snowFall linear infinite;
+    will-change:transform;
+  }
+  @keyframes snowFall{
+    0%{ transform:translateY(0) translateX(0) rotate(0deg); opacity:0; }
+    10%{ opacity:var(--o,.7); }
+    90%{ opacity:var(--o,.7); }
+    100%{ transform:translateY(110vh) translateX(var(--dx,30px)) rotate(180deg); opacity:0; }
+  }
+
+  /* ===== página ===== */
+  .page{
+    position:relative; z-index:2;
+    max-width:520px; margin:0 auto;
+    padding:22px 16px 40px;
+    text-align:center;
+  }
+  .back{
+    display:inline-block; margin-bottom:14px;
+    font-family:'Cormorant Garamond',serif; font-style:italic; font-size:16px;
+    color:var(--lav); opacity:.8; text-decoration:none;
+  }
+  .back:hover{ opacity:1; text-decoration:underline; }
+  .kicker{
+    font-family:'Cinzel',serif; font-size:13px; letter-spacing:5px;
+    text-transform:uppercase; color:var(--gold); opacity:.9;
+  }
+  h1{
+    font-family:'Cinzel',serif; font-weight:600;
+    font-size:clamp(26px,7vw,36px);
+    letter-spacing:2px; margin:10px 0 4px;
+    color:#fff; text-shadow:0 2px 18px rgba(180,120,255,.6);
+  }
+  .sub{
+    font-family:'Cormorant Garamond',serif; font-style:italic;
+    font-size:19px; color:var(--lav);
+  }
+
+  /* ===== marcadores ===== */
+  .stats{
+    display:flex; flex-wrap:wrap; justify-content:center; gap:8px;
+    margin:16px auto 12px;
+  }
+  .pill{
+    min-width:96px;
+    padding:7px 14px;
+    background:rgba(20,8,40,.6);
+    border:1px solid rgba(255,210,122,.35);
+    border-radius:18px;
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+  }
+  .pill .k{
+    font-family:'Cinzel',serif; font-size:10px; letter-spacing:2.5px;
+    text-transform:uppercase; color:var(--gold); opacity:.9;
+  }
+  .pill .v{
+    font-family:'Cormorant Garamond',serif; font-weight:600; font-size:22px;
+    color:#ffe9c0; line-height:1.1; font-variant-numeric:tabular-nums;
+  }
+  .pill .v.lives{ font-size:19px; letter-spacing:2px; }
+
+  .bar{
+    max-width:460px; height:8px; margin:0 auto 12px; border-radius:6px;
+    background:rgba(255,255,255,.12); overflow:hidden;
+    box-shadow:inset 0 0 0 1px rgba(255,210,122,.25);
+  }
+  .bar-fill{
+    height:100%; width:0%; border-radius:6px;
+    background:linear-gradient(90deg,#ff9fc8,#ffd27a);
+    transition:width .25s ease;
+  }
+
+  /* ===== zona de juego ===== */
+  .arena{
+    position:relative;
+    width:100%; max-width:460px; margin:0 auto;
+    height:clamp(300px, calc(100vh - 380px), 560px);
+    height:clamp(300px, calc(100dvh - 380px), 560px);
+    border-radius:18px;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(255,159,200,.14), transparent 60%),
+      rgba(20,8,40,.45);
+    border:1px solid rgba(255,210,122,.35);
+    box-shadow:0 12px 28px rgba(10,4,24,.45);
+    overflow:hidden;
+    touch-action:none;
+    -webkit-user-select:none; user-select:none;
+    -webkit-touch-callout:none;
+    cursor:grab;
+  }
+  .arena canvas{ display:block; width:100%; height:100%; }
+  .arena.hit{ animation:hitShake .35s ease; }
+  @keyframes hitShake{
+    0%,100%{ transform:translateX(0); }
+    20%{ transform:translateX(-6px); }
+    40%{ transform:translateX(6px); }
+    60%{ transform:translateX(-4px); }
+    80%{ transform:translateX(3px); }
+  }
+
+  .actions{ margin-top:16px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
+  .hint{
+    margin-top:12px;
+    font-family:'Cormorant Garamond',serif; font-style:italic;
+    font-size:16px; color:var(--lav); opacity:.8; line-height:1.5;
+  }
+
+  /* ===== botones ===== */
+  .btn{
+    border:none; cursor:pointer;
+    padding:11px 24px; border-radius:22px;
+    font-family:'Cinzel',serif; font-weight:600; font-size:13px; letter-spacing:2px;
+    text-transform:uppercase;
+    background:linear-gradient(150deg,#8a4fd1,#5a2d91); color:#fff;
+    box-shadow:0 6px 14px rgba(58,28,110,.4);
+    transition:transform .15s ease, opacity .2s ease;
+  }
+  .btn:hover{ transform:translateY(-2px); }
+  .btn:active{ transform:scale(.96); }
+  .btn:focus-visible{ outline:3px solid var(--gold); outline-offset:3px; }
+  .btn.ghost{
+    background:rgba(20,8,40,.55); color:var(--gold);
+    border:1px solid rgba(255,210,122,.45); box-shadow:none;
+  }
+  .btn.ghost-dark{
+    background:none; color:var(--wine);
+    border:1px solid rgba(122,90,48,.45); box-shadow:none;
+  }
+
+  /* ===== ventana de resultado (igual que las tarjetas del calendario) ===== */
+  .overlay{
+    position:fixed; inset:0; z-index:40;
+    background:rgba(10,4,24,.72);
+    display:flex; align-items:center; justify-content:center;
+    padding:4vh 0;
+    opacity:0; pointer-events:none;
+    transition:opacity .35s ease;
+  }
+  .overlay.show{ opacity:1; pointer-events:auto; }
+  .ov-card{
+    position:relative;
+    width:min(520px,92vw); max-height:92vh; overflow:auto;
+    background:
+      radial-gradient(ellipse at top left, rgba(180,150,60,.10), transparent 55%),
+      var(--parchment);
+    color:var(--ink);
+    border-radius:4px;
+    box-shadow:0 30px 80px rgba(0,0,0,.55), 0 0 0 1px var(--parchment-edge);
+    padding:30px 30px 26px; text-align:center;
+    transform:scale(.96);
+    transition:transform .4s cubic-bezier(.2,.7,.3,1.1);
+  }
+  .overlay.show .ov-card{ transform:scale(1); }
+  .ov-card::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background-image:repeating-linear-gradient(0deg,transparent,transparent 33px,rgba(122,90,48,.06) 34px);
+    opacity:.5;
+  }
+  .ov-card > *{ position:relative; }
+  .ov-kicker{
+    font-family:'Cinzel',serif; font-size:13px; letter-spacing:4px;
+    text-transform:uppercase; color:var(--wine); opacity:.8;
+  }
+  .ov-title{
+    font-family:'Cinzel',serif; font-size:24px; color:var(--wine);
+    margin:10px 0 6px; letter-spacing:1px; line-height:1.3;
+  }
+  .ov-stars{ font-size:34px; letter-spacing:6px; color:#e0a82e; margin:8px 0 2px; }
+  .ov-stars .off{ color:rgba(122,90,48,.28); }
+  .ov-text{
+    font-family:'Cormorant Garamond',serif; font-size:21px; line-height:1.6; margin:8px 0 6px;
+  }
+  .ov-note{
+    font-style:italic; font-size:17px; opacity:.8; margin-top:6px;
+  }
+  .ov-actions{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:20px; }
+
+  .confetti{
+    position:fixed; left:50%; top:45%; z-index:100;
+    line-height:1; pointer-events:none;
+  }
+
+  @media (max-width:480px){
+    .page{ padding:14px 12px 30px; }
+    .back{ margin-bottom:8px; }
+    h1{ margin:6px 0 2px; }
+    .sub{ font-size:17px; }
+    .stats{ margin:12px auto 10px; gap:6px; }
+    .pill{ min-width:84px; padding:5px 10px; }
+    .pill .v{ font-size:20px; }
+    .pill .v.lives{ font-size:17px; letter-spacing:1px; }
+    .hint{ font-size:15px; }
+    .ov-card{ padding:26px 20px 22px; }
+    .ov-title{ font-size:21px; }
+    .ov-text{ font-size:19px; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .star,.flake,.arena.hit{ animation:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sky" id="sky"></div>
+
+<div class="page">
+  <a class="back" id="backLink" href="index.html">← volver al calendario</a>
+  <div class="kicker">Día 12 · Diciembre 2026</div>
+  <h1>Atrapa corazones</h1>
+  <div class="sub">mueve la canasta y atrapa todos 💜👑</div>
+
+  <div class="stats" aria-live="polite">
+    <div class="pill"><span class="k">Nivel</span><span class="v" id="vLevel">1/3</span></div>
+    <div class="pill"><span class="k">Corazones</span><span class="v" id="vPts">0/15</span></div>
+    <div class="pill"><span class="k">Vidas</span><span class="v lives" id="vLives">💜💜💜</span></div>
+  </div>
+
+  <div class="bar" aria-hidden="true"><div class="bar-fill" id="barFill"></div></div>
+
+  <div class="arena" id="arena">
+    <canvas id="cv" aria-label="Zona de juego"></canvas>
+  </div>
+
+  <div class="actions">
+    <button class="btn ghost" id="btnPause" type="button">Pausa</button>
+    <button class="btn ghost" id="btnRestart" type="button">Reiniciar nivel</button>
+  </div>
+  <div class="hint">
+    Desliza el dedo (o mueve el mouse, o usa las flechas ← →) para mover la canasta.<br>
+    Atrapa los 💜 y los 🎁, y evita los 💔
+  </div>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+  <div class="ov-card">
+    <div class="ov-kicker" id="ovKicker"></div>
+    <div class="ov-title" id="ovTitle"></div>
+    <div class="ov-stars" id="ovStars"></div>
+    <div class="ov-text" id="ovText"></div>
+    <div class="ov-note" id="ovNote"></div>
+    <div class="ov-actions" id="ovActions"></div>
+  </div>
+</div>
+
+<script>
+  /* =====================================================
+     CONFIGURACIÓN (todo lo que puedes cambiar está aquí)
+  ===================================================== */
+
+  /* Niveles:
+     goal  = puntos para pasar el nivel (💜 vale 1, 🎁 vale 3)
+     lives = vidas (cada 💔 que atrapa le quita una)
+     speed = qué tan rápido caen (1 = recorre la pantalla en ~2.6 s con 0.38)
+     every = cada cuántos segundos cae algo nuevo (menos = más difícil)
+     bad   = probabilidad de que caiga un 💔 (0.12 = 12%)
+     gift  = probabilidad de que caiga un 🎁 (vale 3)
+     basket= ancho de la canasta (proporción del ancho de la pantalla) */
+  const LEVELS = [
+    { goal: 15, lives: 3, speed: 0.38, every: 0.95, bad: 0.12, gift: 0.10, basket: 0.28 },
+    { goal: 24, lives: 3, speed: 0.50, every: 0.78, bad: 0.20, gift: 0.10, basket: 0.25 },
+    { goal: 34, lives: 3, speed: 0.62, every: 0.62, bad: 0.26, gift: 0.10, basket: 0.22 }
+  ];
+
+  /* Mensaje al terminar el último nivel */
+  const WIN_TITLE = '¡Lo lograste, mi niña! 💜👑';
+  const WIN_TEXT  = 'Atrapó todos los corazones, aunque el mío ya lo tenía desde hace rato JAJAJA 💜';
+  const WIN_NOTE  = 'Mándame una captura de tu resultado 💗';
+
+  /* A dónde regresa el botón "volver" (el nombre de tu página principal) */
+  const VOLVER = 'index.html';
+
+  /* Este juego es el de la casilla 12 (se abre el 12 de diciembre, 12 am, hora de Guatemala) */
+  const YEAR = 2026, MONTH = 12, GAME_DAY = 12;
+  const TZ = 'America/Guatemala';
+
+  /* =====================================================
+     TODO LO DE ABAJO NO HACE FALTA TOCARLO
+  ===================================================== */
+  (function(){
+    const params = new URLSearchParams(location.search);
+
+    /* ---- hora de Guatemala (igual que el calendario) ---- */
+    const fmt = new Intl.DateTimeFormat('en-CA', {
+      timeZone: TZ, year:'numeric', month:'2-digit', day:'2-digit', hourCycle:'h23'
+    });
+    function todayKey(){
+      const p = {};
+      fmt.formatToParts(new Date()).forEach(x => { p[x.type] = x.value; });
+      let y = +p.year, m = +p.month, d = +p.day;
+      const sim = params.get('fecha');
+      if(sim && /^\d{4}-\d{2}-\d{2}$/.test(sim)){
+        y = +sim.slice(0,4); m = +sim.slice(5,7); d = +sim.slice(8,10);
+      }
+      return y*10000 + m*100 + d;
+    }
+
+    /* El enlace de "volver" conserva ?fecha=... para poder probar */
+    document.getElementById('backLink').href = VOLVER + location.search;
+
+    /* Si alguien abre este juego antes de tiempo, lo regresa al calendario */
+    if(todayKey() < YEAR*10000 + MONTH*100 + GAME_DAY){
+      location.replace(VOLVER + location.search);
+      return;
+    }
+
+    /* ---- utilidades ---- */
+    function rand(a,b){ return Math.random()*(b-a)+a; }
+    function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+    const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ---- progreso guardado ---- */
+    const KEY = 'adviento_juego2';
+    let save = { unlocked: 0, stars: [0,0,0] };
+    if(params.get('reiniciar')){ try{ localStorage.removeItem(KEY); }catch(e){} }
+    try{
+      const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if(s && typeof s.unlocked === 'number' && Array.isArray(s.stars)) save = s;
+    }catch(e){}
+    function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(save)); }catch(e){} }
+
+    /* ---- fondo ---- */
+    const sky = document.getElementById('sky');
+    for(let i=0;i<60;i++){
+      const s = document.createElement('div');
+      s.className = 'star';
+      const size = rand(1.2,2.8);
+      s.style.width = size+'px'; s.style.height = size+'px';
+      s.style.left = rand(0,100)+'%'; s.style.top = rand(0,100)+'%';
+      s.style.animationDuration = rand(2,5)+'s';
+      s.style.animationDelay = '-'+rand(0,5)+'s';
+      s.style.setProperty('--min-o', rand(.15,.3));
+      s.style.setProperty('--max-o', rand(.6,.95));
+      sky.appendChild(s);
+    }
+    const FLAKES = ['❄','❅','✦','💜'];
+    for(let i=0;i<26;i++){
+      const f = document.createElement('div');
+      f.className = 'flake';
+      f.textContent = FLAKES[Math.floor(Math.random()*FLAKES.length)];
+      f.style.left = rand(0,100)+'%';
+      f.style.fontSize = rand(10,20)+'px';
+      f.style.animationDuration = rand(10,22)+'s';
+      f.style.animationDelay = '-'+rand(0,22)+'s';
+      f.style.setProperty('--dx', rand(-60,60)+'px');
+      f.style.setProperty('--o', rand(.35,.8));
+      sky.appendChild(f);
+    }
+
+    /* ---- confeti ---- */
+    function confetti(){
+      try{ confettiRun(); }catch(e){}   /* si el confeti falla, igual sale el mensaje */
+    }
+    function confettiRun(){
+      if(REDUCED) return;
+      const EM = ['💜','✨','💗','👑','🎉'];
+      for(let i=0;i<40;i++){
+        const el = document.createElement('span');
+        el.className = 'confetti';
+        el.textContent = EM[i % EM.length];
+        el.style.fontSize = rand(16,28) + 'px';
+        document.body.appendChild(el);
+        const ang = rand(0, Math.PI*2), dist = rand(110,280);
+        const dx = Math.cos(ang)*dist, dy = Math.sin(ang)*dist - 60 + 140;
+        const anim = el.animate([
+          { transform:'translate(-50%,-50%) scale(.4)', opacity:1 },
+          { transform:'translate(calc(-50% + '+dx+'px), calc(-50% + '+dy+'px)) rotate('+rand(-240,240)+'deg) scale(1)', opacity:0 }
+        ], { duration: rand(1000,1700), easing:'cubic-bezier(.15,.7,.3,1)', fill:'forwards' });
+        anim.onfinish = () => el.remove();
+      }
+    }
+
+    /* ---- elementos de la pantalla ---- */
+    const arena = document.getElementById('arena');
+    const cv = document.getElementById('cv');
+    const ctx = cv.getContext('2d');
+    const vLevel = document.getElementById('vLevel');
+    const vPts = document.getElementById('vPts');
+    const vLives = document.getElementById('vLives');
+    const barFill = document.getElementById('barFill');
+    const btnPause = document.getElementById('btnPause');
+    const overlay = document.getElementById('overlay');
+    const ovKicker = document.getElementById('ovKicker');
+    const ovTitle = document.getElementById('ovTitle');
+    const ovStars = document.getElementById('ovStars');
+    const ovText = document.getElementById('ovText');
+    const ovNote = document.getElementById('ovNote');
+    const ovActions = document.getElementById('ovActions');
+
+    const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    const GOOD = ['💜','💗','❤️'];
+
+    /* ---- estado ---- */
+    let W = 0, H = 0, dpr = 1;
+    let levelIdx = 0, points = 0, lives = 3;
+    let items = [], pops = [];
+    let running = false, paused = false, ended = false;
+    let last = 0, spawnT = 0, rafId = 0, bounce = 0, age = 0, endTimer = 0;
+    const basket = { x:0, w:80, h:36, y:0, tx:0 };
+    let itemSize = 32;
+    const keys = { left:false, right:false };
+
+    function layout(){
+      const L = LEVELS[levelIdx];
+      itemSize = clamp(W * 0.09, 28, 44);
+      basket.w = clamp(W * L.basket, 72, 150);
+      basket.h = basket.w * 0.46;
+      basket.y = H - basket.h - 8;
+      basket.x = clamp(basket.x || W/2, basket.w/2, W - basket.w/2);
+      basket.tx = clamp(basket.tx || basket.x, basket.w/2, W - basket.w/2);
+    }
+
+    function resize(){
+      const r = arena.getBoundingClientRect();
+      const nw = Math.round(r.width), nh = Math.round(r.height);
+      if(!nw || !nh) return;
+      if(W && H && (nw !== W || nh !== H)){
+        const sx = nw / W, sy = nh / H;
+        items.forEach(it => { it.x *= sx; it.y *= sy; it.vy *= sy; });
+        pops.forEach(p => { p.x *= sx; p.y *= sy; });
+        basket.x *= sx; basket.tx *= sx;
+      }
+      W = nw; H = nh;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = Math.round(W * dpr);
+      cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      layout();
+      draw();
+    }
+    if('ResizeObserver' in window) new ResizeObserver(resize).observe(arena);
+    window.addEventListener('resize', resize);
+    window.addEventListener('orientationchange', () => setTimeout(resize, 150));
+
+    function updateHUD(){
+      const L = LEVELS[levelIdx];
+      vLevel.textContent = (levelIdx + 1) + '/' + LEVELS.length;
+      vPts.textContent = Math.min(points, L.goal) + '/' + L.goal;
+      let h = '';
+      for(let i=0;i<L.lives;i++) h += i < lives ? '💜' : '🖤';
+      vLives.textContent = h;
+      barFill.style.width = Math.min(100, points / L.goal * 100) + '%';
+    }
+
+    /* ---- control: dedo, mouse y teclado ---- */
+    function setTarget(clientX){
+      const r = arena.getBoundingClientRect();
+      basket.tx = clamp(clientX - r.left, basket.w/2, W - basket.w/2);
+    }
+    arena.addEventListener('pointerdown', e => {
+      try{ arena.setPointerCapture(e.pointerId); }catch(err){}
+      arena.style.cursor = 'grabbing';
+      setTarget(e.clientX);
+      e.preventDefault();
+    });
+    arena.addEventListener('pointermove', e => {
+      /* con mouse se mueve sin presionar; con dedo mientras lo arrastra */
+      setTarget(e.clientX);
+    });
+    ['pointerup','pointercancel'].forEach(ev => arena.addEventListener(ev, () => { arena.style.cursor = 'grab'; }));
+    window.addEventListener('pointermove', e => { if(e.pointerType === 'mouse' && running) setTarget(e.clientX); });
+    arena.addEventListener('contextmenu', e => e.preventDefault());
+
+    window.addEventListener('keydown', e => {
+      const k = e.key;
+      if(k === 'ArrowLeft' || k === 'a' || k === 'A'){ keys.left = true; if(running) e.preventDefault(); }
+      else if(k === 'ArrowRight' || k === 'd' || k === 'D'){ keys.right = true; if(running) e.preventDefault(); }
+      else if((k === 'p' || k === 'P' || k === 'Escape') && (running || paused)){ togglePause(); }
+    });
+    window.addEventListener('keyup', e => {
+      const k = e.key;
+      if(k === 'ArrowLeft' || k === 'a' || k === 'A') keys.left = false;
+      else if(k === 'ArrowRight' || k === 'd' || k === 'D') keys.right = false;
+    });
+
+    /* ---- elementos que caen ---- */
+    function spawn(){
+      const L = LEVELS[levelIdx];
+      const r = Math.random();
+      let type, emoji, pts;
+      if(r < L.bad){ type = 'bad'; emoji = '💔'; pts = 0; }
+      else if(r < L.bad + L.gift){ type = 'gift'; emoji = '🎁'; pts = 3; }
+      else { type = 'heart'; emoji = GOOD[Math.floor(Math.random()*GOOD.length)]; pts = 1; }
+      const size = itemSize * (type === 'gift' ? 1.1 : 1);
+      items.push({
+        x: rand(size*0.7, W - size*0.7), y: -size,
+        vy: H * L.speed * rand(0.85, 1.2),
+        type, emoji, pts, size,
+        rot: rand(-0.4, 0.4), spin: rand(-1.2, 1.2),
+        ph: rand(0, 6.28), f: rand(1.5, 3), age: 0
+      });
+    }
+
+    function addPop(x, y, text, color){
+      pops.push({ x, y, text, color, life: 0 });
+    }
+
+    function hitFlash(){
+      if(REDUCED) return;
+      arena.classList.remove('hit'); void arena.offsetWidth; arena.classList.add('hit');
+      if(navigator.vibrate){ try{ navigator.vibrate(60); }catch(e){} }
+    }
+
+    /* ---- actualización ---- */
+    function drawnX(it){ return it.x + Math.sin(it.age * it.f + it.ph) * W * 0.012; }
+
+    function update(dt){
+      const L = LEVELS[levelIdx];
+      age += dt;
+
+      /* canasta */
+      const kSpeed = W * 1.15;
+      if(keys.left)  basket.tx -= kSpeed * dt;
+      if(keys.right) basket.tx += kSpeed * dt;
+      basket.tx = clamp(basket.tx, basket.w/2, W - basket.w/2);
+      basket.x += (basket.tx - basket.x) * Math.min(1, dt * 20);
+      bounce = Math.max(0, bounce - dt * 5);
+
+      /* nuevos */
+      spawnT -= dt;
+      if(spawnT <= 0){ spawn(); spawnT = L.every * rand(0.8, 1.2); }
+
+      /* movimiento y colisiones */
+      const top = basket.y;
+      for(let i = items.length - 1; i >= 0; i--){
+        const it = items[i];
+        it.age += dt;
+        it.y += it.vy * dt;
+        it.rot += it.spin * dt;
+        const x = drawnX(it);
+        const inZone = it.y + it.size * 0.3 >= top && it.y - it.size * 0.2 <= top + basket.h * 0.55;
+        if(inZone && Math.abs(x - basket.x) <= basket.w / 2 + it.size * 0.1){
+          items.splice(i, 1);
+          bounce = 1;
+          if(it.type === 'bad'){
+            lives--;
+            addPop(x, top - 6, '−1 vida', '#ff9fc8');
+            hitFlash();
+          }else{
+            points += it.pts;
+            addPop(x, top - 6, '+' + it.pts, '#ffe9a8');
+          }
+          updateHUD();
+          continue;
+        }
+        if(it.y - it.size > H) items.splice(i, 1);
+      }
+
+      /* textos flotantes */
+      for(let i = pops.length - 1; i >= 0; i--){
+        const p = pops[i];
+        p.life += dt; p.y -= 46 * dt;
+        if(p.life > 0.9) pops.splice(i, 1);
+      }
+
+      if(points >= L.goal){ finish(true); }
+      else if(lives <= 0){ finish(false); }
+    }
+
+    /* ---- dibujo ---- */
+    function roundRectPath(x, y, w, h, r){
+      ctx.beginPath();
+      if(ctx.roundRect){ ctx.roundRect(x, y, w, h, r); return; }
+      ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+    }
+
+    function drawBasket(){
+      const w = basket.w, hh = basket.h * (1 - 0.14 * bounce);
+      const x = basket.x, by = basket.y + (basket.h - hh);
+      const bw2 = w * 0.78;
+      ctx.save();
+      /* cuerpo (regalito morado) */
+      const g = ctx.createLinearGradient(0, by, 0, by + hh);
+      g.addColorStop(0, '#a35fe0'); g.addColorStop(1, '#5a2d91');
+      ctx.fillStyle = g;
+      ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+      ctx.beginPath();
+      ctx.moveTo(x - w/2, by); ctx.lineTo(x + w/2, by);
+      ctx.lineTo(x + bw2/2, by + hh - 5);
+      ctx.quadraticCurveTo(x + bw2/2, by + hh, x + bw2/2 - 6, by + hh);
+      ctx.lineTo(x - bw2/2 + 6, by + hh);
+      ctx.quadraticCurveTo(x - bw2/2, by + hh, x - bw2/2, by + hh - 5);
+      ctx.closePath(); ctx.fill();
+      ctx.shadowColor = 'transparent';
+      /* listón */
+      ctx.fillStyle = '#ff9fc8';
+      ctx.fillRect(x - w * 0.045, by, w * 0.09, hh);
+      /* borde dorado */
+      ctx.fillStyle = '#ffd27a';
+      roundRectPath(x - w/2 - 3, by - 3, w + 6, Math.max(8, hh * 0.26), 6);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.35)';
+      ctx.fillRect(x - w/2 + 4, by - 1, w - 8, 2);
+      ctx.restore();
+    }
+
+    function draw(){
+      if(!W || !H) return;
+      ctx.clearRect(0, 0, W, H);
+      /* suelo suave */
+      const gr = ctx.createLinearGradient(0, H - 60, 0, H);
+      gr.addColorStop(0, 'rgba(255,210,122,0)'); gr.addColorStop(1, 'rgba(255,210,122,.10)');
+      ctx.fillStyle = gr; ctx.fillRect(0, H - 60, W, 60);
+
+      /* elementos */
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      items.forEach(it => {
+        ctx.save();
+        ctx.translate(drawnX(it), it.y);
+        ctx.rotate(it.rot);
+        if(it.type === 'gift'){ ctx.shadowColor = 'rgba(255,210,122,.9)'; ctx.shadowBlur = 14; }
+        else if(it.type === 'bad'){ ctx.shadowColor = 'rgba(140,140,160,.95)'; ctx.shadowBlur = 12; }
+        else { ctx.shadowColor = 'rgba(255,159,200,.55)'; ctx.shadowBlur = 8; }
+        ctx.font = Math.round(it.size) + 'px ' + EMOJI_FONT;
+        ctx.fillText(it.emoji, 0, 0);
+        ctx.restore();
+      });
+
+      drawBasket();
+
+      /* textos flotantes */
+      pops.forEach(p => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - p.life / 0.9);
+        ctx.font = '700 20px Cinzel, Georgia, serif';
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 6;
+        ctx.fillText(p.text, p.x, p.y);
+        ctx.restore();
+      });
+    }
+
+    /* ---- ciclo del juego ---- */
+    function frame(t){
+      if(!running) return;
+      rafId = requestAnimationFrame(frame);
+      const dt = Math.max(0, Math.min(0.05, (t - last) / 1000));
+      last = t;
+      update(dt);
+      draw();
+    }
+    function startLoop(){
+      cancelAnimationFrame(rafId);
+      running = true; paused = false;
+      last = performance.now();
+      rafId = requestAnimationFrame(frame);
+    }
+    function stopLoop(){
+      running = false;
+      cancelAnimationFrame(rafId);
+    }
+
+    function togglePause(){
+      if(ended) return;
+      if(running){
+        stopLoop(); paused = true;
+        showOverlay({
+          kicker: 'Nivel ' + (levelIdx + 1) + ' de ' + LEVELS.length,
+          title: 'Pausa ⏸️',
+          text: 'Cuando quieras, seguimos 💜',
+          buttons: [ { label:'Continuar', onClick: resume } ]
+        });
+        btnPause.textContent = 'Seguir';
+      }else if(paused){
+        resume();
+      }
+    }
+    function resume(){
+      hideOverlay();
+      btnPause.textContent = 'Pausa';
+      keys.left = keys.right = false;
+      startLoop();
+    }
+    document.addEventListener('visibilitychange', () => { if(document.hidden && running) togglePause(); });
+
+    btnPause.addEventListener('click', togglePause);
+    document.getElementById('btnRestart').addEventListener('click', () => startLevel(levelIdx, false));
+
+    /* ---- ventana de resultado ---- */
+    function starsHTML(n){
+      let h = '';
+      for(let i=1;i<=3;i++) h += i <= n ? '★' : '<span class="off">★</span>';
+      return h;
+    }
+    function showOverlay(o){
+      ovKicker.textContent = o.kicker || '';
+      ovTitle.textContent = o.title || '';
+      ovStars.innerHTML = o.stars != null ? starsHTML(o.stars) : '';
+      ovStars.style.display = o.stars != null ? '' : 'none';
+      ovText.textContent = o.text || '';
+      ovNote.textContent = o.note || '';
+      ovActions.innerHTML = '';
+      (o.buttons || []).forEach(bt => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn' + (bt.cls ? ' ' + bt.cls : '');
+        b.textContent = bt.label;
+        b.addEventListener('click', bt.onClick);
+        ovActions.appendChild(b);
+      });
+      overlay.classList.add('show');
+      const f = ovActions.querySelector('.btn');
+      if(f) f.focus({ preventScroll:true });
+    }
+    function hideOverlay(){ overlay.classList.remove('show'); }
+
+    function startLevel(i, withIntro){
+      clearTimeout(endTimer);
+      stopLoop();
+      hideOverlay();
+      btnPause.textContent = 'Pausa';
+      levelIdx = i;
+      const L = LEVELS[i];
+      points = 0; lives = L.lives; items = []; pops = [];
+      ended = false; paused = false; spawnT = 0.5; bounce = 0; age = 0;
+      keys.left = keys.right = false;
+      basket.x = basket.tx = W ? W/2 : 0;
+      layout();
+      basket.x = basket.tx = W/2;
+      updateHUD();
+      draw();
+      if(withIntro === false){ startLoop(); return; }
+      showOverlay({
+        kicker: 'Nivel ' + (i + 1) + ' de ' + LEVELS.length,
+        title: i === 0 ? 'Atrapa los corazones 💜' : (i === 1 ? 'Ahora más rápido 😏' : 'El último, ¡tú puedes! 👑'),
+        text: 'Junta ' + L.goal + ' puntos. Los 💜 valen 1, los 🎁 valen 3, y cada 💔 te quita una vida.',
+        note: 'Desliza el dedo (o el mouse) para mover la canasta',
+        buttons: [ { label:'Empezar', onClick: () => { hideOverlay(); startLoop(); } } ]
+      });
+    }
+
+    function finish(won){
+      stopLoop();
+      ended = true;
+      draw();
+      endTimer = setTimeout(won ? levelWon : levelLost, 450);
+    }
+
+    function levelWon(){
+      const stars = lives >= LEVELS[levelIdx].lives ? 3 : (lives === LEVELS[levelIdx].lives - 1 ? 2 : 1);
+      save.stars[levelIdx] = Math.max(save.stars[levelIdx] || 0, stars);
+      const last = levelIdx === LEVELS.length - 1;
+      if(!last) save.unlocked = Math.max(save.unlocked, levelIdx + 1);
+      persist();
+      confetti();
+
+      if(!last){
+        showOverlay({
+          kicker: 'Nivel ' + (levelIdx + 1) + ' de ' + LEVELS.length,
+          title: '¡Nivel superado! 🎉',
+          stars,
+          text: 'Atrapaste todos los corazones con ' + lives + ' ' + (lives === 1 ? 'vida' : 'vidas') + ' de sobra.',
+          note: 'Ahora viene uno más difícil 😏',
+          buttons: [
+            { label:'Siguiente nivel ➜', onClick: () => startLevel(levelIdx + 1) },
+            { label:'Repetir', cls:'ghost-dark', onClick: () => startLevel(levelIdx) }
+          ]
+        });
+      }else{
+        const total = save.stars.reduce((a,b) => a + (b||0), 0);
+        showOverlay({
+          kicker: 'Juego completado',
+          title: WIN_TITLE,
+          stars,
+          text: WIN_TEXT + '  (' + total + ' de ' + (LEVELS.length*3) + ' estrellas ⭐)',
+          note: WIN_NOTE,
+          buttons: [
+            { label:'Jugar otra vez', cls:'ghost-dark', onClick: () => startLevel(0) },
+            { label:'Volver al calendario', onClick: () => { location.href = VOLVER + location.search; } }
+          ]
+        });
+      }
+    }
+
+    function levelLost(){
+      const L = LEVELS[levelIdx];
+      showOverlay({
+        kicker: 'Nivel ' + (levelIdx + 1) + ' de ' + LEVELS.length,
+        title: 'Se acabaron las vidas 💔',
+        text: 'Llevabas ' + Math.min(points, L.goal) + ' de ' + L.goal + ' puntos. ¡Tú puedes, inténtalo otra vez!',
+        buttons: [ { label:'Intentar otra vez', onClick: () => startLevel(levelIdx, false) } ]
+      });
+    }
+
+    /* ---- arranque ---- */
+    resize();
+    startLevel(Math.min(save.unlocked, LEVELS.length - 1));
+  })();
+</script>
+
+</body>
+</html>
