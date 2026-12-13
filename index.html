@@ -475,7 +475,9 @@
   .coupon-text{
     font-family:'Cormorant Garamond',serif; font-weight:600;
     font-size:25px; line-height:1.45; color:var(--ink);
+    white-space:pre-line;
   }
+  .coupon-text.long{ font-size:21px; line-height:1.5; }
   .scratch-canvas{
     position:absolute; inset:0; z-index:3;
     width:100%; height:100%;
@@ -810,6 +812,7 @@
     .status{ font-size:16px; }
     .lyr-line{ font-size:19px; }
     .coupon-text{ font-size:22px; }
+    .coupon-text.long{ font-size:19px; }
     .reto-text{ font-size:21px; }
     .reto-ic{ font-size:30px; }
     .reto-lb{ font-size:11px; letter-spacing:1.5px; }
@@ -1020,6 +1023,11 @@ y del insoportable que yo soy sin ti.`,
     12: {
       type: 'juego',
       link: 'juego2.html'
+    },
+    13: {
+      type: 'raspa',
+      title: 'Otra sorpresita 💜',
+      coupon: 'Vale de compra online\n\nPara que me pida alguna compra online como pavos de fortnite o robux o algo así (perdón que ya no pude ayudarle con lo de toallin, pero si sale otra vez por ejemplo, puede canjear este, ya sabe cómo funciona JAJAJA) te amooo 💕💝👑💗💘♾️'
     }
     /* 8: { type:'cancion', title:'Nombre', artist:'Artista', audio:'cancion3.mp3', cover:'cancion3.jpg', lrc:'cancion3.lrc', paragraphs:[] },
        ... (acuérdate: pon una coma después del } del día 7 cuando agregues el 8) */
@@ -1487,7 +1495,9 @@ y del insoportable que yo soy sin ti.`,
     const intro  = wrap.querySelector('.raspa-intro');
     const coupon = wrap.querySelector('.coupon');
     const skip   = wrap.querySelector('.raspa-skip');
-    wrap.querySelector('.coupon-text').textContent = d.coupon || '';
+    const ct = wrap.querySelector('.coupon-text');
+    ct.textContent = d.coupon || '';
+    if((d.coupon || '').length > 120) ct.classList.add('long');
     wrap.querySelector('.raspa-note').textContent  = d.note || 'Mándame una captura de este cupón para canjearlo 💜';
 
     if(raspaDone[n]){                     // ya lo descubrió: se muestra directo
