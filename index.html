@@ -569,6 +569,56 @@
   .reto .reto-note{ margin-top:8px; font-size:18px; }
   .reto.complete .reto-note{ font-weight:600; opacity:1; }
 
+  /* ===== reto: casillas especiales (audio, abrazo, adivina) ===== */
+  .reto-step.sel{ box-shadow:0 0 0 3px rgba(255,210,122,.85), 0 8px 16px rgba(58,28,110,.25); }
+  .reto-panel{
+    position:relative; max-width:460px; margin:16px auto 0; padding:20px 18px 18px;
+    border-radius:14px; border:2px solid var(--gold-soft);
+    background:linear-gradient(135deg,#fffaeb,#f6ecff);
+    box-shadow:0 6px 16px rgba(80,50,20,.14);
+    text-align:center; animation:noteIn .4s ease;
+  }
+  .reto-panel[hidden]{ display:none; }
+  .reto-panel.wrong{ animation:panelShake .4s ease; }
+  @keyframes panelShake{
+    0%,100%{ transform:translateX(0); }
+    20%{ transform:translateX(-6px); } 40%{ transform:translateX(6px); }
+    60%{ transform:translateX(-4px); } 80%{ transform:translateX(3px); }
+  }
+  .reto-panel-title{
+    font-family:'Cinzel',serif; font-size:15px; letter-spacing:3px; text-transform:uppercase;
+    color:var(--wine); margin-bottom:10px;
+  }
+  .reto-panel-text{
+    font-family:'Cormorant Garamond',serif; font-weight:600;
+    font-size:22px; line-height:1.45; color:var(--ink);
+  }
+  .reto-panel-body{
+    margin-top:16px; display:flex; flex-wrap:wrap; justify-content:center; align-items:center;
+    gap:10px;
+  }
+  .reto-cd{
+    width:100%; font-family:'Cinzel',serif; font-weight:700; font-size:56px; line-height:1.1;
+    color:var(--deep); min-height:62px;
+  }
+  .reto-cd.beat{ animation:cdBeat 1s ease-in-out infinite; }
+  @keyframes cdBeat{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.15); } }
+  .rbtn{
+    border:none; cursor:pointer; padding:12px 26px; border-radius:26px;
+    font-family:'Cinzel',serif; font-weight:600; font-size:14px; letter-spacing:2px; text-transform:uppercase;
+    color:#fff; background:linear-gradient(150deg,#8a4fd1,#5a2d91);
+    box-shadow:0 6px 14px rgba(58,28,110,.35);
+    transition:transform .15s ease, opacity .2s ease;
+  }
+  .rbtn:active{ transform:scale(.95); }
+  .rbtn:focus-visible{ outline:3px solid var(--gold-soft); outline-offset:3px; }
+  .rbtn.good{ background:linear-gradient(150deg,#d4af6a,#a8802f); }
+  .rbtn:disabled{ opacity:.55; cursor:default; }
+  .reto-panel-msg{
+    font-style:italic; font-size:19px; color:var(--wine); margin-top:12px; line-height:1.4;
+  }
+  .reto-panel-msg:empty{ display:none; }
+
   /* ===== invitación ===== */
   .inv{ text-align:center; margin:2px 0 8px; }
   .inv-card{
@@ -814,6 +864,8 @@
     .coupon-text{ font-size:22px; }
     .coupon-text.long{ font-size:19px; }
     .reto-text{ font-size:21px; }
+    .reto-panel-text{ font-size:19px; }
+    .reto-cd{ font-size:48px; }
     .reto-ic{ font-size:30px; }
     .reto-lb{ font-size:11px; letter-spacing:1.5px; }
     .reto-sub{ font-size:13px; }
@@ -1039,6 +1091,41 @@ y del insoportable que yo soy sin ti.`,
         `La extraño mucho y en cierta parte en el buen sentido espero que usted tambien me extrañe aunque sea un minimo, porque como dijo la vez pasada, me puso contento que aun escucharme la ayude un poco y ojalá y sigo pidiendo mucho para que eso siga siendo asi por mucho tiempo más, quien sabe quizá para el resto de nuestras vidas porque mi viaje a italia con usted aun sigue pendiente eh JAJAJAJA y hablando de cosas asi, para navidad yo se q es dificil y quizas hasta tonto de mi parte mencionarlo pero quisiera poder irla a ver un rato, porque quisiera darle algo, no esta obligada y si dice que no pues lo voy a tener que entender pero espero que quizas la respuesta no sea un no rotundo, quisiera hacer la locura de decirte "mira sali que estoy afuera JAJAJAJ" pero realmente no se si te gustaria y de vd solo por eso no he echo nada loco pq hay dias que ya he estado con el carro arrancado pero mi conciencia me dice que capaz en vez de lograr algo voy a arruinarlo mas.`,
         `Pero bueno hay tantas cosas que me dan como que quiero preguntar o cosas asi pero por ahora no supongo JAJAJA solo espero que a pesar de todo cuando piense en nosotros a pesar de todo lo piense con una sonrisa y ojalá algun dia si Dios y usted me lo permiten podamos recuperar nuestra conexion, porque una vez se lo dije, perdon si es egoista e hipocrita pero realmente creo que ninguno va a encontrar una conexion asi como la que tuvimos en otro lado que no sea nosotros, y asi como dije y si Dios y usted me lo permiten ojalá el papá de sus hijos pueda llegar a ser yo, y si algun dia aparece casada, ojala el que tenga el anillo que acompaña al suyo sea yo.`,
         `Pero bueno ya hasta dije cosas de mas JAJAJAJAJA vamos a dejarlo aqui, perdon si dije alguna cosa que quizas no pero bueno eso es lo bueno de mandarlo aqui, que no me tiene q responder JAJAJAJAJA y sabe espero q ya haya leido todas las cartas que le faltaban JAJAJAJAJA pero prefiero ya no decirle en chat porque ya mucho chingue con eso... pero bueno te amoooo al infiniiiito y mas alla de aqui a la luna a pasitos de tortuga de aqui al sol a pasitos de caracol y de aqui aunque el mundo deje de existir en ese agujero negro siempre va a existir mi amor por usted... (y parentesis para decir, sabe tambien me puso muy contento cuando volvio a poner te amo en texto, obvio no fue como siempre, pero quizas ni fue con alguna intencion, pero aun asi me encanto, asi como cuando manda audios y lo dice, me arregla el dia eso realmente) ... mi princesita perfecta mi niña bonita mi monita mi flaquita mi barbie mi hilito rojo mi #1 mi reina bella mi bella durmiente mi jessie mi sally mi tinkerbell mi lorraine mi mundo entero mi felicidad mi paz mis siete minutos, mi ameri mi todo, y si Dios y usted me lo permiten mi esposa y la mamá de nuestros hijos, gracias por leerlo cuando tenga el tiempo, te amooo 💗❤️‍🩹💓💕💝💘♾️👑👑👑⭐️`
+      ]
+    },
+    15: {
+      type: 'reto',
+      title: 'Reto del día 💗',
+      reto: 'Hoy el reto tiene 6 casillas: mandarme una foto de su desayuno, almuerzo y cena, y completar las 3 sorpresitas de abajo 💗',
+      hint: 'Marque cada comida cuando ya me haya mandado la foto 📸 y toque las sorpresitas 👇',
+      countLabel: 'completadas',
+      note: 'Mándeme las fotos de sus comidas y complete las sorpresitas 💜',
+      doneNote: '¡Reto completado! 🎉 Gracias, mi princesita 💜',
+      final: {
+        locked: 'Al cumplir las 6 se desbloquea un mensaje 🔒',
+        title: 'Mensaje desbloqueado 💌',
+        text: 'TEEEE AMOOOOOOO MI PRINCESITAAAA JAJAJAJAJA ojala si lo cumplieraaa no vale trampaaaaa JAJAJAJAJ te amo y te extraño mi niña 💓💘💝💕💗♾️👑❤️‍🩹❤️‍🩹'
+      },
+      steps: [
+        { icon:'🍳', label:'Desayuno', from:5 },
+        { icon:'🍽️', label:'Almuerzo', from:11 },
+        { icon:'🌙', label:'Cena',     from:17 },
+        { kind:'audio', icon:'🎤', label:'Audio',
+          title:'El reto del audio',
+          text:'Tiene 2 opciones, en la noche mandarme un audio contandome TODOOO su dia de pies a cabeza aunque ya me lo dijiera en el dia quiero escucharla igual o la segunda opcion es mandarme uno de 30s o mas cantando algo o no se algo que me convenzca para que sea poco tiempo JAJAJAJAJA',
+          btn:'Ya lo mandé 💜', doneText:'¡Gracias, mi niña! Ya quiero escucharlo 💜' },
+        { kind:'timer', icon:'🤗', label:'Abrazo',
+          title:'El reto del abrazo',
+          text:'Cierre los ojos y abrácese fuerte de mi parte durante 20 segundos 🤍',
+          seconds:20, btn:'Empezar',
+          doneText:'Le mando ese abrazo desde lejitos, y tambien un besito, ojala pronto sea en persona ❤️‍🩹💗👑♾️' },
+        { kind:'pick', icon:'🕵️', label:'Adivina',
+          title:'Adivina quién',
+          text:'Hay que ver a el/la dueñ@ del cuaderno. Es pa comprobar si sos tu o capaz un@ viejit@ q me quiere secuestrar',
+          options:['mami','papi'],
+          correct:'papi',   // <- la respuesta correcta
+          okText:'¡Comprobado! Sí es usted, nada de viejitos secuestradores JAJAJA 💜',
+          badText:'Mmm... eso suena a un@ viejit@ secuestrador@ 😱 intente otra vez' }
       ]
     }
     /* 8: { type:'cancion', title:'Nombre', artist:'Artista', audio:'cancion3.mp3', cover:'cancion3.jpg', lrc:'cancion3.lrc', paragraphs:[] },
@@ -1637,26 +1724,123 @@ y del insoportable que yo soy sin ti.`,
     wrap.className = 'reto';
     wrap.innerHTML =
       '<div class="reto-box"><div class="reto-stamp">RETO</div><div class="reto-text"></div></div>' +
-      '<div class="reto-hint">Marca cada casilla cuando me mandes esa foto 👇</div>' +
+      '<div class="reto-hint"></div>' +
       '<div class="reto-steps"></div>' +
+      '<div class="reto-panel" hidden></div>' +
       '<div class="reto-count"></div>' +
-      '<div class="vale-note reto-note"></div>';
+      '<div class="vale-note reto-note"></div>' +
+      (d.final ? '<div class="frasco-final"></div>' : '');
     wrap.querySelector('.reto-text').textContent = d.reto || '';
+    wrap.querySelector('.reto-hint').textContent = d.hint || 'Marca cada casilla cuando me mandes esa foto 👇';
     const stepsEl = wrap.querySelector('.reto-steps');
+    const panel = wrap.querySelector('.reto-panel');
     const count = wrap.querySelector('.reto-count');
     const note = wrap.querySelector('.reto-note');
+    const finalEl = wrap.querySelector('.frasco-final');
 
     const saved = Array.isArray(retoDone[n]) ? retoDone[n] : [];
     const state = steps.map((_, i) => !!saved[i]);
     let wasAll = steps.length > 0 && state.every(Boolean);
     const btns = [];
+    let openIdx = -1, cd = 0;
+    const kindOf = st => st.kind || 'foto';   // foto | audio | timer | pick
 
-    /* El mismo día de la casilla, cada foto se puede marcar desde su hora
+    /* El mismo día de la casilla, cada paso se puede marcar desde su hora
        (así se manda una por momento del día). Pasado ese día, todas quedan abiertas. */
     function isOpen(i){
       const t = gtNow();
       if(dateKey(t) !== unlockKey(n)) return true;
       return t.h >= (steps[i].from || 0);
+    }
+    function setDone(i, v){
+      state[i] = v;
+      saveReto(n, state.slice());
+      render(true);
+    }
+
+    /* ---- panel de las casillas especiales ---- */
+    function closePanel(){
+      clearInterval(cd); cd = 0;
+      panel.hidden = true; panel.innerHTML = '';
+      openIdx = -1;
+      btns.forEach(b => b.classList.remove('sel'));
+    }
+    function openPanel(i){
+      const st = steps[i], k = kindOf(st);
+      clearInterval(cd); cd = 0;
+      openIdx = i;
+      btns.forEach((b, j) => b.classList.toggle('sel', j === i));
+      panel.hidden = false;
+      panel.classList.remove('wrong');
+      panel.innerHTML = '<div class="reto-panel-title"></div><div class="reto-panel-text"></div>' +
+                        '<div class="reto-panel-body"></div><div class="reto-panel-msg"></div>';
+      const body = panel.querySelector('.reto-panel-body');
+      const msg  = panel.querySelector('.reto-panel-msg');
+      panel.querySelector('.reto-panel-title').textContent = st.title || st.label || '';
+      panel.querySelector('.reto-panel-text').textContent  = st.text || '';
+      const mk = (label, cls, fn) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'rbtn' + (cls ? ' ' + cls : '');
+        b.textContent = label; b.addEventListener('click', fn);
+        body.appendChild(b); return b;
+      };
+
+      if(k === 'audio'){
+        const b = mk('', '', () => { setDone(i, !state[i]); paint(); });
+        const paint = () => {
+          b.textContent = state[i] ? 'Enviado ✓ (toca para desmarcar)' : (st.btn || 'Ya lo mandé 💜');
+          b.classList.toggle('good', state[i]);
+          msg.textContent = state[i] ? (st.doneText || '¡Gracias, mi niña! 💜') : '';
+        };
+        paint();
+      }else if(k === 'timer'){
+        const secs = st.seconds || 20;
+        const big = document.createElement('div');
+        big.className = 'reto-cd'; body.appendChild(big);
+        if(state[i]){
+          big.textContent = '💜';
+          msg.textContent = st.doneText || '';
+        }else{
+          big.textContent = secs;
+          const b = mk(st.btn || 'Empezar', '', () => {
+            b.disabled = true; b.textContent = 'Abrazando…';
+            let left = secs; big.textContent = left; big.classList.add('beat');
+            cd = setInterval(() => {
+              if(!wrap.isConnected){ clearInterval(cd); cd = 0; return; }
+              left--;
+              big.textContent = left > 0 ? left : '💜';
+              if(left <= 0){
+                clearInterval(cd); cd = 0;
+                big.classList.remove('beat');
+                msg.textContent = st.doneText || '';
+                b.remove();
+                confetti(panel);
+                setDone(i, true);
+              }
+            }, 1000);
+          });
+        }
+      }else if(k === 'pick'){
+        const correct = [].concat(st.correct);
+        const lock = !!state[i];
+        (st.options || []).forEach(o => {
+          const b = mk(o, lock && correct.indexOf(o) >= 0 ? 'good' : '', () => {
+            if(state[i]) return;
+            if(correct.indexOf(o) >= 0){
+              b.classList.add('good');
+              msg.textContent = st.okText || '¡Correcto! 💜';
+              confetti(panel);
+              setDone(i, true);
+            }else{
+              msg.textContent = st.badText || 'Mmm, no 😅 intente otra vez';
+              panel.classList.remove('wrong'); void panel.offsetWidth; panel.classList.add('wrong');
+            }
+          });
+          if(lock && correct.indexOf(o) < 0) b.disabled = true;
+        });
+        if(lock) msg.textContent = st.okText || '';
+      }
+      try{ panel.scrollIntoView({ behavior:'smooth', block:'nearest' }); }catch(e){}
     }
 
     steps.forEach((st, i) => {
@@ -1668,12 +1852,16 @@ y del insoportable que yo soy sin ti.`,
       b.querySelector('.reto-lb').textContent = st.label || '';
       b.addEventListener('click', () => {
         if(!state[i] && !isOpen(i)){
-          showToast('Esta foto se activa desde las ' + fmtHour(st.from) + ' 💜');
+          showToast('Puede marcarlo a las ' + fmtHour(st.from) + ', cuando ya me haya mandado la foto 💜');
           return;
         }
-        state[i] = !state[i];
-        saveReto(n, state.slice());
-        render(true);
+        if(kindOf(st) === 'foto'){
+          state[i] = !state[i];
+          saveReto(n, state.slice());
+          render(true);
+        }else{
+          if(openIdx === i) closePanel(); else openPanel(i);
+        }
       });
       stepsEl.appendChild(b);
       btns.push(b);
@@ -1681,31 +1869,55 @@ y del insoportable que yo soy sin ti.`,
 
     function render(fromClick){
       btns.forEach((b, i) => {
+        const st = steps[i], k = kindOf(st);
         const locked = !state[i] && !isOpen(i);
         b.classList.toggle('on', state[i]);
         b.classList.toggle('locked', locked);
         b.setAttribute('aria-pressed', state[i] ? 'true' : 'false');
         b.setAttribute('aria-disabled', locked ? 'true' : 'false');
-        b.setAttribute('aria-label', (steps[i].label || '') + (state[i] ? ', enviada' : (locked ? ', todavía no disponible' : ', pendiente')));
+        b.setAttribute('aria-label', (st.label || '') + (state[i] ? ', completada' : (locked ? ', todavía no disponible' : ', pendiente')));
         b.querySelector('.reto-sub').textContent =
-          state[i] ? 'enviada' : (locked ? 'desde las ' + fmtHour(steps[i].from) : 'marca al enviarla');
+          state[i] ? (k === 'foto' ? 'enviada' : 'listo')
+                   : (locked ? 'puede marcarlo a las ' + fmtHour(st.from) : (k === 'foto' ? 'marca al enviar la foto' : 'toca para abrir'));
         b.querySelector('.reto-ck').textContent = state[i] ? '💗' : (locked ? '🔒' : '');
       });
       const done = state.filter(Boolean).length;
       const all = steps.length > 0 && done === steps.length;
-      count.textContent = done + ' de ' + steps.length + ' enviadas 💗';
+      count.textContent = done + ' de ' + steps.length + ' ' + (d.countLabel || 'enviadas') + ' 💗';
       wrap.classList.toggle('complete', all);
       note.textContent = all
         ? (d.doneNote || '¡Reto completado! 🎉 Gracias por las ' + steps.length + ' 💜')
         : (d.note || 'Mándame una en la mañana, una en la tarde y una en la noche 💜');
       if(all && fromClick && !wasAll) confetti(stepsEl);
+      if(finalEl && d.final){
+        const wasOpen = finalEl.classList.contains('open');
+        if(all && wasOpen){ /* ya está abierto: no se vuelve a dibujar */ }
+        else{
+          finalEl.innerHTML = '<div class="frasco-final-title"></div><div class="frasco-final-text"></div>';
+          const ft = finalEl.querySelector('.frasco-final-title'), fx = finalEl.querySelector('.frasco-final-text');
+          if(all){
+            finalEl.className = 'frasco-final open';
+            ft.textContent = d.final.title || 'Un mensajito 💌';
+            fx.textContent = d.final.text || '';
+            if(fromClick && !wasAll){
+              finalEl.classList.add('pop');
+              confetti(finalEl, ['💜','✨','💗','👑','♾️','💝']);
+              setTimeout(() => { try{ finalEl.scrollIntoView({ behavior:'smooth', block:'nearest' }); }catch(e){} }, 900);
+            }
+          }else{
+            finalEl.className = 'frasco-final locked';
+            ft.remove();
+            fx.textContent = d.final.locked || 'Al cumplir todas se desbloquea un mensaje 🔒';
+          }
+        }
+      }
       wasAll = all;
     }
     render(false);
 
     /* se actualiza solo cuando llega la hora (si la tarjeta sigue abierta) */
     const iv = setInterval(() => {
-      if(!wrap.isConnected){ clearInterval(iv); return; }
+      if(!wrap.isConnected){ clearInterval(iv); clearInterval(cd); return; }
       render(false);
     }, 20000);
     return wrap;
