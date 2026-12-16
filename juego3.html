@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wordle de nosotros 💜</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cinzel:wght@400;500;600;700&family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night-top:#160a2e;
+    --night-mid:#2d1457;
+    --night-low:#4a2080;
+    --gold:#ffd27a;
+    --gold-soft:#d4af6a;
+    --lav:#e6d6ff;
+    --pink:#ff9fc8;
+    --parchment:#f6f1e2;
+    --parchment-edge:#ded1ac;
+    --ink:#3a2f22;
+    --wine:#7a5230;
+    --deep:#3b1c6e;
+    --ok:#4caf70;
+    --near:#d4a21e;
+    --no:#4a3a66;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  html,body{
+    margin:0; padding:0;
+    min-height:100%;
+    background:linear-gradient(180deg,var(--night-top) 0%,var(--night-mid) 55%,var(--night-low) 100%);
+    background-attachment:fixed;
+    font-family:'EB Garamond',serif;
+    color:#fff;
+  }
+  body{ overflow-x:hidden; }
+
+  /* ===== fondo: estrellas y nieve (igual que el calendario) ===== */
+  .sky{ position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+  .star{
+    position:absolute; background:#fff; border-radius:50%;
+    box-shadow:0 0 4px 1px rgba(255,255,255,.6);
+    animation:twinkle ease-in-out infinite;
+  }
+  @keyframes twinkle{
+    0%,100%{ opacity:var(--min-o,.2); transform:scale(1); }
+    50%{ opacity:var(--max-o,.9); transform:scale(1.4); }
+  }
+  .flake{
+    position:absolute; top:-6vh;
+    color:#fff; opacity:.8;
+    animation:snowFall linear infinite;
+    will-change:transform;
+  }
+  @keyframes snowFall{
+    0%{ transform:translateY(0) translateX(0) rotate(0deg); opacity:0; }
+    10%{ opacity:var(--o,.7); }
+    90%{ opacity:var(--o,.7); }
+    100%{ transform:translateY(110vh) translateX(var(--dx,30px)) rotate(180deg); opacity:0; }
+  }
+
+  /* ===== página ===== */
+  .page{
+    position:relative; z-index:2;
+    max-width:520px; margin:0 auto;
+    padding:22px 14px 40px;
+    text-align:center;
+  }
+  .back{
+    display:inline-block; margin-bottom:12px;
+    font-family:'Cormorant Garamond',serif; font-style:italic; font-size:16px;
+    color:var(--lav); opacity:.8; text-decoration:none;
+  }
+  .back:hover{ opacity:1; text-decoration:underline; }
+  .kicker{
+    font-family:'Cinzel',serif; font-size:13px; letter-spacing:5px;
+    text-transform:uppercase; color:var(--gold); opacity:.9;
+  }
+  h1{
+    font-family:'Cinzel',serif; font-weight:600;
+    font-size:clamp(26px,7vw,36px);
+    letter-spacing:2px; margin:10px 0 4px;
+    color:#fff; text-shadow:0 2px 18px rgba(180,120,255,.6);
+  }
+  .sub{
+    font-family:'Cormorant Garamond',serif; font-style:italic;
+    font-size:19px; color:var(--lav);
+  }
+
+  /* ===== marcadores ===== */
+  .stats{
+    display:flex; flex-wrap:wrap; justify-content:center; gap:8px;
+    margin:16px auto 12px;
+  }
+  .pill{
+    min-width:92px;
+    padding:7px 14px;
+    background:rgba(20,8,40,.6);
+    border:1px solid rgba(255,210,122,.35);
+    border-radius:18px;
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+  }
+  .pill .k{
+    font-family:'Cinzel',serif; font-size:10px; letter-spacing:2.5px;
+    text-transform:uppercase; color:var(--gold); opacity:.9;
+  }
+  .pill .v{
+    font-family:'Cormorant Garamond',serif; font-weight:600; font-size:22px;
+    color:#ffe9c0; line-height:1.1; font-variant-numeric:tabular-nums;
+  }
+
+  /* ===== pista ===== */
+  .clue{
+    max-width:460px; margin:0 auto 14px; padding:10px 16px;
+    background:rgba(20,8,40,.6);
+    border:1px solid rgba(255,210,122,.35);
+    border-radius:16px;
+  }
+  .clue .k{
+    font-family:'Cinzel',serif; font-size:10px; letter-spacing:3px;
+    text-transform:uppercase; color:var(--gold); opacity:.9;
+  }
+  .clue-text{
+    font-family:'Cormorant Garamond',serif; font-style:italic; font-weight:600;
+    font-size:21px; line-height:1.35; color:#ffe9c0; margin-top:2px;
+  }
+  .clue-extra{
+    font-family:'Cormorant Garamond',serif; font-style:italic;
+    font-size:17px; color:var(--lav); margin-top:4px; min-height:0;
+  }
+  .clue-extra:empty{ display:none; }
+
+  /* ===== tablero ===== */
+  .board{
+    --cols:5;
+    display:flex; flex-direction:column; gap:5px;
+    width:min(100%, calc(var(--cols) * 60px));
+    margin:0 auto;
+  }
+  .row{
+    display:grid; grid-template-columns:repeat(var(--cols),1fr); gap:5px;
+  }
+  .row.shake{ animation:rowShake .4s ease; }
+  @keyframes rowShake{
+    0%,100%{ transform:translateX(0); }
+    20%{ transform:translateX(-7px); } 40%{ transform:translateX(7px); }
+    60%{ transform:translateX(-5px); } 80%{ transform:translateX(4px); }
+  }
+  .tile{
+    --b0:rgba(20,8,40,.5);
+    aspect-ratio:1;
+    container-type:inline-size;
+    display:flex; align-items:center; justify-content:center;
+    border:2px solid rgba(255,255,255,.22);
+    border-radius:10%;
+    background:var(--b0);
+    font-family:'Cinzel',serif; font-weight:700; font-size:52cqw; line-height:1;
+    color:#fff; text-transform:uppercase;
+    -webkit-user-select:none; user-select:none;
+  }
+  .tile.filled{ border-color:rgba(255,210,122,.85); animation:tilePop .12s ease; }
+  @keyframes tilePop{ 0%{ transform:scale(.88); } 100%{ transform:scale(1); } }
+  .tile.correct{ --bc:var(--ok); }
+  .tile.present{ --bc:var(--near); }
+  .tile.absent { --bc:var(--no); }
+  .tile.rev{
+    animation:flipReveal .55s ease both;
+    animation-delay:calc(var(--i) * .22s);
+  }
+  @keyframes flipReveal{
+    0%  { transform:rotateX(0);     background:var(--b0); border-color:rgba(255,210,122,.85); }
+    49% { transform:rotateX(90deg); background:var(--b0); border-color:rgba(255,210,122,.85); }
+    51% { transform:rotateX(90deg); background:var(--bc); border-color:var(--bc); }
+    100%{ transform:rotateX(0);     background:var(--bc); border-color:var(--bc); }
+  }
+  .tile.done.correct{ background:var(--ok);   border-color:var(--ok); }
+  .tile.done.present{ background:var(--near); border-color:var(--near); }
+  .tile.done.absent { background:var(--no);   border-color:var(--no); }
+  .row.win .tile{ animation:tileBounce .6s ease both; animation-delay:calc(var(--i) * .08s); }
+  @keyframes tileBounce{
+    0%,100%{ transform:translateY(0); }
+    40%{ transform:translateY(-14px); }
+    60%{ transform:translateY(2px); }
+  }
+
+  /* ===== teclado ===== */
+  .kb{ max-width:500px; margin:18px auto 0; }
+  .kb-row{ display:flex; justify-content:center; gap:5px; margin-bottom:6px; }
+  .key{
+    flex:1; min-width:0; height:48px; padding:0;
+    border:none; border-radius:8px; cursor:pointer;
+    background:rgba(255,255,255,.16); color:#fff;
+    font-family:'Cinzel',serif; font-weight:600; font-size:15px; text-transform:uppercase;
+    touch-action:manipulation;
+    -webkit-user-select:none; user-select:none;
+    transition:background .25s ease, transform .1s ease;
+  }
+  .key:active{ transform:scale(.93); }
+  .key.wide{ flex:1.6; font-size:12px; letter-spacing:1px; }
+  .key.correct{ background:var(--ok); }
+  .key.present{ background:var(--near); }
+  .key.absent { background:var(--no); color:rgba(255,255,255,.5); }
+
+  .actions{ margin-top:12px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
+
+  /* ===== botones ===== */
+  .btn{
+    border:none; cursor:pointer;
+    padding:11px 24px; border-radius:22px;
+    font-family:'Cinzel',serif; font-weight:600; font-size:13px; letter-spacing:2px;
+    text-transform:uppercase;
+    background:linear-gradient(150deg,#8a4fd1,#5a2d91); color:#fff;
+    box-shadow:0 6px 14px rgba(58,28,110,.4);
+    transition:transform .15s ease, opacity .2s ease;
+  }
+  .btn:hover{ transform:translateY(-2px); }
+  .btn:active{ transform:scale(.96); }
+  .btn:focus-visible{ outline:3px solid var(--gold); outline-offset:3px; }
+  .btn.ghost{
+    background:rgba(20,8,40,.55); color:var(--gold);
+    border:1px solid rgba(255,210,122,.45); box-shadow:none;
+    padding:9px 18px; font-size:12px;
+  }
+  .btn.ghost-dark{
+    background:none; color:var(--wine);
+    border:1px solid rgba(122,90,48,.45); box-shadow:none;
+  }
+
+  .toast{
+    position:fixed; left:50%; top:14vh; z-index:60;
+    transform:translateX(-50%) translateY(-10px);
+    background:rgba(20,8,40,.94);
+    border:1px solid rgba(255,210,122,.4);
+    color:#ffe9c0; padding:9px 20px; border-radius:18px;
+    font-family:'Cormorant Garamond',serif; font-style:italic; font-size:18px;
+    text-align:center; max-width:86vw;
+    opacity:0; pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* ===== ventana de resultado (igual que las tarjetas del calendario) ===== */
+  .overlay{
+    position:fixed; inset:0; z-index:40;
+    background:rgba(10,4,24,.72);
+    display:flex; align-items:center; justify-content:center;
+    padding:4vh 0;
+    opacity:0; pointer-events:none;
+    transition:opacity .35s ease;
+  }
+  .overlay.show{ opacity:1; pointer-events:auto; }
+  .ov-card{
+    position:relative;
+    width:min(520px,92vw); max-height:92vh; overflow:auto;
+    background:
+      radial-gradient(ellipse at top left, rgba(180,150,60,.10), transparent 55%),
+      var(--parchment);
+    color:var(--ink);
+    border-radius:4px;
+    box-shadow:0 30px 80px rgba(0,0,0,.55), 0 0 0 1px var(--parchment-edge);
+    padding:30px 30px 26px; text-align:center;
+    transform:scale(.96);
+    transition:transform .4s cubic-bezier(.2,.7,.3,1.1);
+  }
+  .overlay.show .ov-card{ transform:scale(1); }
+  .ov-card::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background-image:repeating-linear-gradient(0deg,transparent,transparent 33px,rgba(122,90,48,.06) 34px);
+    opacity:.5;
+  }
+  .ov-card > *{ position:relative; }
+  .ov-kicker{
+    font-family:'Cinzel',serif; font-size:13px; letter-spacing:4px;
+    text-transform:uppercase; color:var(--wine); opacity:.8;
+  }
+  .ov-title{
+    font-family:'Cinzel',serif; font-size:24px; color:var(--wine);
+    margin:10px 0 6px; letter-spacing:1px; line-height:1.3;
+  }
+  .ov-stars{ font-size:34px; letter-spacing:6px; color:#e0a82e; margin:8px 0 2px; }
+  .ov-stars .off{ color:rgba(122,90,48,.28); }
+  .ov-text{
+    font-family:'Cormorant Garamond',serif; font-size:21px; line-height:1.6; margin:8px 0 6px;
+  }
+  .ov-note{ font-style:italic; font-size:17px; opacity:.8; margin-top:6px; }
+  .ov-actions{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:20px; }
+
+  .confetti{
+    position:fixed; left:50%; top:45%; z-index:100;
+    line-height:1; pointer-events:none;
+  }
+
+  @media (max-width:480px){
+    .page{ padding:14px 10px 28px; }
+    .back{ margin-bottom:6px; }
+    h1{ margin:6px 0 2px; }
+    .sub{ font-size:17px; }
+    .stats{ margin:12px auto 10px; gap:6px; }
+    .pill{ min-width:80px; padding:5px 10px; }
+    .pill .v{ font-size:19px; }
+    .clue{ padding:8px 12px; margin-bottom:10px; }
+    .clue-text{ font-size:19px; }
+    .board{ gap:4px; }
+    .row{ gap:4px; }
+    .kb{ margin-top:14px; }
+    .kb-row{ gap:4px; margin-bottom:5px; }
+    .key{ height:44px; font-size:14px; border-radius:7px; }
+    .ov-card{ padding:26px 20px 22px; }
+    .ov-title{ font-size:21px; }
+    .ov-text{ font-size:19px; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .star,.flake{ animation:none !important; }
+    .tile.rev{ animation-duration:.01s !important; animation-delay:0s !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sky" id="sky"></div>
+
+<div class="page">
+  <a class="back" id="backLink" href="index.html">← volver al calendario</a>
+  <div class="kicker">Día 16 · Diciembre 2026</div>
+  <h1>Wordle de nosotros</h1>
+  <div class="sub">adivina nuestras palabras 💜👑</div>
+
+  <div class="stats" aria-live="polite">
+    <div class="pill"><span class="k">Nivel</span><span class="v" id="vLevel">Fácil</span></div>
+    <div class="pill"><span class="k">Palabra</span><span class="v" id="vWord">1/2</span></div>
+    <div class="pill"><span class="k">Intentos</span><span class="v" id="vTries">0/6</span></div>
+  </div>
+
+  <div class="clue">
+    <div class="k">Pista</div>
+    <div class="clue-text" id="clueText"></div>
+    <div class="clue-extra" id="clueExtra"></div>
+  </div>
+
+  <div class="board" id="board" aria-label="Tablero"></div>
+
+  <div class="kb" id="kb"></div>
+
+  <div class="actions">
+    <button class="btn ghost" id="btnHint" type="button">Pista extra 💡</button>
+    <button class="btn ghost" id="btnRestart" type="button">Reiniciar palabra</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+  <div class="ov-card">
+    <div class="ov-kicker" id="ovKicker"></div>
+    <div class="ov-title" id="ovTitle"></div>
+    <div class="ov-stars" id="ovStars"></div>
+    <div class="ov-text" id="ovText"></div>
+    <div class="ov-note" id="ovNote"></div>
+    <div class="ov-actions" id="ovActions"></div>
+  </div>
+</div>
+
+<script>
+  /* =====================================================
+     CONFIGURACIÓN (todo lo que puedes cambiar está aquí)
+  ===================================================== */
+
+  /* Niveles y palabras.
+     w     = la palabra (solo letras, sin tildes ni espacios)
+     show  = cómo se escribe cuando se revela (con mayúscula, tildes, etc.)
+     hint  = la pista que se ve arriba
+     tries = intentos por palabra en ese nivel */
+  const LEVELS = [
+    { name: 'Fácil', tries: 6, words: [
+      { w:'babi',      show:'Babi',      hint:'Su artista favorita 🎤' },
+      { w:'duki',      show:'Duki',      hint:'Mi artista favorito 🎧' }
+    ]},
+    { name: 'Medio', tries: 6, words: [
+      { w:'snoopy',    show:'Snoopy',    hint:'Soy yo JAJAJAJA, hijitos 🐶' },
+      { w:'mosho',     show:'Mosho',     hint:'El primer hijito que me dio 🐾' }
+    ]},
+    { name: 'Difícil', tries: 7, words: [
+      { w:'ameri',     show:'Ameri',     hint:'Nuestro lugar, nuestra palabra 💜' },
+      { w:'andricka',  show:'Andricka',  hint:'Nuestro primer nombre de nosotros 👑' },
+      { w:'michugari', show:'Michugari', hint:'El último hijito que me dio 🐾' },
+      { w:'minecraft', show:'Minecraft', hint:'El primer juego que jugamos juntos ⛏️' }
+    ]}
+  ];
+
+  /* Mensaje al terminar el último nivel */
+  const WIN_TITLE = '¡Lo lograste, mi niña! 💜👑';
+  const WIN_TEXT  = 'Cada una de esas palabras es un pedacito de nosotros 💜';
+  const WIN_NOTE  = 'Si quiere me manda una captura de su resultado 💗';
+
+  /* A dónde regresa el botón "volver" (el nombre de tu página principal) */
+  const VOLVER = 'index.html';
+
+  /* Este juego es el de la casilla 16 (se abre el 16 de diciembre, 12 am, hora de Guatemala) */
+  const YEAR = 2026, MONTH = 12, GAME_DAY = 16;
+  const TZ = 'America/Guatemala';
+
+  /* =====================================================
+     TODO LO DE ABAJO NO HACE FALTA TOCARLO
+  ===================================================== */
+  (function(){
+    const params = new URLSearchParams(location.search);
+
+    /* ---- hora de Guatemala (igual que el calendario) ---- */
+    const fmt = new Intl.DateTimeFormat('en-CA', {
+      timeZone: TZ, year:'numeric', month:'2-digit', day:'2-digit', hourCycle:'h23'
+    });
+    function todayKey(){
+      const p = {};
+      fmt.formatToParts(new Date()).forEach(x => { p[x.type] = x.value; });
+      let y = +p.year, m = +p.month, d = +p.day;
+      const sim = params.get('fecha');
+      if(sim && /^\d{4}-\d{2}-\d{2}$/.test(sim)){
+        y = +sim.slice(0,4); m = +sim.slice(5,7); d = +sim.slice(8,10);
+      }
+      return y*10000 + m*100 + d;
+    }
+
+    /* El enlace de "volver" conserva ?fecha=... para poder probar */
+    document.getElementById('backLink').href = VOLVER + location.search;
+
+    /* Si alguien abre este juego antes de tiempo, lo regresa al calendario */
+    if(todayKey() < YEAR*10000 + MONTH*100 + GAME_DAY){
+      location.replace(VOLVER + location.search);
+      return;
+    }
+
+    /* ---- utilidades ---- */
+    function rand(a,b){ return Math.random()*(b-a)+a; }
+    const norm = s => String(s).toUpperCase().replace(/[^A-ZÑ]/g, '');
+
+    /* ---- progreso guardado ---- */
+    const KEY = 'adviento_juego3';
+    let save = { unlocked: 0, stars: [0,0,0] };
+    if(params.get('reiniciar')){ try{ localStorage.removeItem(KEY); }catch(e){} }
+    try{
+      const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if(s && typeof s.unlocked === 'number' && Array.isArray(s.stars)) save = s;
+    }catch(e){}
+    function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(save)); }catch(e){} }
+
+    /* ---- fondo ---- */
+    const sky = document.getElementById('sky');
+    for(let i=0;i<60;i++){
+      const s = document.createElement('div');
+      s.className = 'star';
+      const size = rand(1.2,2.8);
+      s.style.width = size+'px'; s.style.height = size+'px';
+      s.style.left = rand(0,100)+'%'; s.style.top = rand(0,100)+'%';
+      s.style.animationDuration = rand(2,5)+'s';
+      s.style.animationDelay = '-'+rand(0,5)+'s';
+      s.style.setProperty('--min-o', rand(.15,.3));
+      s.style.setProperty('--max-o', rand(.6,.95));
+      sky.appendChild(s);
+    }
+    const FLAKES = ['❄','❅','✦','💜'];
+    for(let i=0;i<26;i++){
+      const f = document.createElement('div');
+      f.className = 'flake';
+      f.textContent = FLAKES[Math.floor(Math.random()*FLAKES.length)];
+      f.style.left = rand(0,100)+'%';
+      f.style.fontSize = rand(10,20)+'px';
+      f.style.animationDuration = rand(10,22)+'s';
+      f.style.animationDelay = '-'+rand(0,22)+'s';
+      f.style.setProperty('--dx', rand(-60,60)+'px');
+      f.style.setProperty('--o', rand(.35,.8));
+      sky.appendChild(f);
+    }
+
+    /* ---- confeti ---- */
+    function confetti(){
+      try{
+        if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const EM = ['💜','✨','💗','👑','🎉'];
+        for(let i=0;i<40;i++){
+          const el = document.createElement('span');
+          el.className = 'confetti';
+          el.textContent = EM[i % EM.length];
+          el.style.fontSize = rand(16,28) + 'px';
+          document.body.appendChild(el);
+          const ang = rand(0, Math.PI*2), dist = rand(110,280);
+          const dx = Math.cos(ang)*dist, dy = Math.sin(ang)*dist - 60 + 140;
+          const anim = el.animate([
+            { transform:'translate(-50%,-50%) scale(.4)', opacity:1 },
+            { transform:'translate(calc(-50% + '+dx+'px), calc(-50% + '+dy+'px)) rotate('+rand(-240,240)+'deg) scale(1)', opacity:0 }
+          ], { duration: rand(1000,1700), easing:'cubic-bezier(.15,.7,.3,1)', fill:'forwards' });
+          anim.onfinish = () => el.remove();
+        }
+      }catch(e){}
+    }
+
+    /* ---- elementos de la pantalla ---- */
+    const board = document.getElementById('board');
+    const kb = document.getElementById('kb');
+    const vLevel = document.getElementById('vLevel');
+    const vWord = document.getElementById('vWord');
+    const vTries = document.getElementById('vTries');
+    const clueText = document.getElementById('clueText');
+    const clueExtra = document.getElementById('clueExtra');
+    const btnHint = document.getElementById('btnHint');
+    const overlay = document.getElementById('overlay');
+    const ovKicker = document.getElementById('ovKicker');
+    const ovTitle = document.getElementById('ovTitle');
+    const ovStars = document.getElementById('ovStars');
+    const ovText = document.getElementById('ovText');
+    const ovNote = document.getElementById('ovNote');
+    const ovActions = document.getElementById('ovActions');
+    const toast = document.getElementById('toast');
+
+    let toastTimer = null;
+    function showToast(msg){
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    /* ---- teclado en pantalla ---- */
+    const KB_ROWS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
+    const keyEls = {};
+    function buildKeyboard(){
+      kb.innerHTML = '';
+      KB_ROWS.forEach((r, ri) => {
+        const row = document.createElement('div');
+        row.className = 'kb-row';
+        if(ri === 2) row.appendChild(mkKey('ENTER', 'Enter', true));
+        r.split('').forEach(ch => row.appendChild(mkKey(ch, ch, false)));
+        if(ri === 2) row.appendChild(mkKey('BACK', '⌫', true));
+        kb.appendChild(row);
+      });
+    }
+    function mkKey(code, label, wide){
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'key' + (wide ? ' wide' : '');
+      b.textContent = label;
+      b.setAttribute('aria-label', code === 'BACK' ? 'Borrar' : (code === 'ENTER' ? 'Enviar' : code));
+      b.addEventListener('click', e => { e.currentTarget.blur(); press(code); });
+      if(code.length === 1) keyEls[code] = b;
+      return b;
+    }
+    function resetKeyboard(){
+      Object.keys(keyEls).forEach(k => keyEls[k].classList.remove('correct','present','absent'));
+    }
+    const RANK = { absent:1, present:2, correct:3 };
+    function paintKey(ch, st){
+      const el = keyEls[ch]; if(!el) return;
+      const cur = el.classList.contains('correct') ? 'correct' : el.classList.contains('present') ? 'present' : el.classList.contains('absent') ? 'absent' : '';
+      if(cur && RANK[cur] >= RANK[st]) return;
+      el.classList.remove('correct','present','absent');
+      el.classList.add(st);
+    }
+
+    /* ---- estado ---- */
+    let levelIdx = 0, wordIdx = 0, answer = '', len = 5, maxTries = 6;
+    let row = 0, col = 0, rows = [], busy = false, over = false, usedTries = [], gen = 0;
+
+    function curLevel(){ return LEVELS[levelIdx]; }
+    function curWord(){ return LEVELS[levelIdx].words[wordIdx]; }
+
+    function updateStats(){
+      vLevel.textContent = curLevel().name;
+      vWord.textContent = (wordIdx + 1) + '/' + curLevel().words.length;
+      vTries.textContent = Math.min(row, maxTries) + '/' + maxTries;
+    }
+
+    function startWord(li, wi){
+      gen++;
+      hideOverlay();
+      levelIdx = li; wordIdx = wi;
+      const W = curWord();
+      answer = norm(W.w);
+      len = answer.length;
+      maxTries = curLevel().tries || 6;
+      row = 0; col = 0; busy = false; over = false;
+      clueText.textContent = W.hint || '';
+      clueExtra.textContent = '';
+      btnHint.disabled = false;
+
+      board.innerHTML = '';
+      board.style.setProperty('--cols', len);
+      rows = [];
+      for(let r=0;r<maxTries;r++){
+        const rowEl = document.createElement('div');
+        rowEl.className = 'row';
+        const tiles = [];
+        for(let c=0;c<len;c++){
+          const t = document.createElement('div');
+          t.className = 'tile';
+          t.style.setProperty('--i', c);
+          rowEl.appendChild(t);
+          tiles.push(t);
+        }
+        board.appendChild(rowEl);
+        rows.push({ el:rowEl, tiles });
+      }
+      resetKeyboard();
+      updateStats();
+    }
+
+    /* ---- entrada ---- */
+    function press(code){
+      if(busy || over || overlay.classList.contains('show')) return;
+      if(code === 'ENTER'){ submit(); return; }
+      if(code === 'BACK'){
+        if(col > 0){
+          col--;
+          const t = rows[row].tiles[col];
+          t.textContent = ''; t.classList.remove('filled');
+        }
+        return;
+      }
+      if(col < len){
+        const t = rows[row].tiles[col];
+        t.textContent = code;
+        t.classList.add('filled');
+        col++;
+      }
+    }
+
+    window.addEventListener('keydown', e => {
+      if(e.ctrlKey || e.metaKey || e.altKey) return;
+      if(overlay.classList.contains('show')) return;
+      const k = e.key;
+      if(k === 'Enter'){ e.preventDefault(); press('ENTER'); }
+      else if(k === 'Backspace'){ e.preventDefault(); press('BACK'); }
+      else if(/^[a-zA-Z]$/.test(k)){ e.preventDefault(); press(k.toUpperCase()); }
+    });
+
+    /* ---- evaluar un intento (maneja letras repetidas) ---- */
+    function evaluate(guess){
+      const res = new Array(len).fill('absent');
+      const left = {};
+      for(let i=0;i<len;i++){
+        if(guess[i] === answer[i]) res[i] = 'correct';
+        else left[answer[i]] = (left[answer[i]] || 0) + 1;
+      }
+      for(let i=0;i<len;i++){
+        if(res[i] !== 'correct' && left[guess[i]] > 0){ res[i] = 'present'; left[guess[i]]--; }
+      }
+      return res;
+    }
+
+    function submit(){
+      if(col < len){
+        const r = rows[row].el;
+        r.classList.remove('shake'); void r.offsetWidth; r.classList.add('shake');
+        showToast('Faltan letras 💜');
+        return;
+      }
+      const guess = rows[row].tiles.map(t => t.textContent).join('');
+      const res = evaluate(guess);
+      const cur = rows[row];
+      busy = true;
+      cur.tiles.forEach((t, i) => { t.classList.add('rev', res[i]); });
+      const total = len * 220 + 600;
+      const g = gen;
+      setTimeout(() => {
+        if(g !== gen) return;   /* se reinició la palabra mientras se revelaba */
+        cur.tiles.forEach((t, i) => {
+          t.classList.remove('rev'); t.classList.add('done');
+          paintKey(guess[i], res[i]);
+        });
+        const won = guess === answer;
+        row++; col = 0;
+        updateStats();
+        if(won){
+          over = true;
+          cur.el.classList.add('win');
+          confetti();
+          usedTries[wordIdx] = row;
+          setTimeout(() => { if(g === gen) wordWon(); }, 1100);
+        }else if(row >= maxTries){
+          over = true;
+          setTimeout(() => { if(g === gen) wordLost(); }, 700);
+        }else{
+          busy = false;
+        }
+      }, total);
+    }
+
+    /* ---- ventana de resultado ---- */
+    function starsHTML(n){
+      let h = '';
+      for(let i=1;i<=3;i++) h += i <= n ? '★' : '<span class="off">★</span>';
+      return h;
+    }
+    function showOverlay(o){
+      ovKicker.textContent = o.kicker || '';
+      ovTitle.textContent = o.title || '';
+      ovStars.innerHTML = o.stars != null ? starsHTML(o.stars) : '';
+      ovStars.style.display = o.stars != null ? '' : 'none';
+      ovText.textContent = o.text || '';
+      ovNote.textContent = o.note || '';
+      ovActions.innerHTML = '';
+      (o.buttons || []).forEach(bt => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn' + (bt.cls ? ' ' + bt.cls : '');
+        b.textContent = bt.label;
+        b.addEventListener('click', bt.onClick);
+        ovActions.appendChild(b);
+      });
+      overlay.classList.add('show');
+      const f = ovActions.querySelector('.btn');
+      if(f) f.focus({ preventScroll:true });
+    }
+    function hideOverlay(){
+      overlay.classList.remove('show');
+      const a = document.activeElement;
+      if(a && overlay.contains(a)) a.blur();   /* que Espacio/Enter no active un botón oculto */
+    }
+
+    function wordWon(){
+      const L = curLevel(), W = curWord();
+      const lastWord = wordIdx === L.words.length - 1;
+      const lastLevel = levelIdx === LEVELS.length - 1;
+      const kicker = 'Nivel ' + L.name + ' · Palabra ' + (wordIdx + 1) + ' de ' + L.words.length;
+
+      if(!lastWord){
+        showOverlay({
+          kicker,
+          title: '¡Era ' + (W.show || W.w) + '! 💜',
+          text: W.hint || '',
+          note: 'Lo lograste en ' + usedTries[wordIdx] + (usedTries[wordIdx] === 1 ? ' intento' : ' intentos'),
+          buttons: [ { label:'Siguiente palabra ➜', onClick: () => startWord(levelIdx, wordIdx + 1) } ]
+        });
+        return;
+      }
+
+      /* terminó el nivel: estrellas según el promedio de intentos */
+      const sum = usedTries.reduce((a,b) => a + b, 0);
+      const avg = sum / L.words.length;
+      const stars = avg <= 3 ? 3 : (avg <= 4.5 ? 2 : 1);
+      save.stars[levelIdx] = Math.max(save.stars[levelIdx] || 0, stars);
+      if(!lastLevel) save.unlocked = Math.max(save.unlocked, levelIdx + 1);
+      persist();
+      usedTries = [];
+
+      if(!lastLevel){
+        showOverlay({
+          kicker: 'Nivel ' + L.name + ' completado',
+          title: '¡Nivel superado! 🎉',
+          stars,
+          text: 'La última era ' + (W.show || W.w) + ' (' + (W.hint || '') + ')',
+          note: 'Ahora viene uno más difícil corazon',
+          buttons: [
+            { label:'Siguiente nivel ➜', onClick: () => startWord(levelIdx + 1, 0) },
+            { label:'Repetir nivel', cls:'ghost-dark', onClick: () => startWord(levelIdx, 0) }
+          ]
+        });
+      }else{
+        const total = save.stars.reduce((a,b) => a + (b||0), 0);
+        showOverlay({
+          kicker: 'Juego completado',
+          title: WIN_TITLE,
+          stars,
+          text: WIN_TEXT + '  (' + total + ' de ' + (LEVELS.length*3) + ' estrellas ⭐)',
+          note: WIN_NOTE,
+          buttons: [
+            { label:'Jugar otra vez', cls:'ghost-dark', onClick: () => startWord(0, 0) },
+            { label:'Volver al calendario', onClick: () => { location.href = VOLVER + location.search; } }
+          ]
+        });
+      }
+    }
+
+    function wordLost(){
+      const W = curWord();
+      showOverlay({
+        kicker: 'Nivel ' + curLevel().name + ' · Palabra ' + (wordIdx + 1) + ' de ' + curLevel().words.length,
+        title: 'Se acabaron los intentos mi niña 😅',
+        text: 'Era "' + (W.show || W.w) + '". ¡USTED PUEDEEE, intentelo otra vez!',
+        buttons: [ { label:'Intentar otra vez', onClick: () => startWord(levelIdx, wordIdx) } ]
+      });
+    }
+
+    /* ---- botones de abajo ---- */
+    btnHint.addEventListener('click', () => {
+      clueExtra.textContent = 'Empieza con «' + answer[0] + '» y tiene ' + len + ' letras 💡';
+      btnHint.disabled = true;
+    });
+    document.getElementById('btnRestart').addEventListener('click', () => {
+      if(overlay.classList.contains('show')) return;
+      startWord(levelIdx, wordIdx);
+    });
+
+    /* ---- arranque ---- */
+    buildKeyboard();
+    startWord(Math.min(save.unlocked, LEVELS.length - 1), 0);
+  })();
+</script>
+
+</body>
+</html>
