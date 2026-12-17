@@ -358,6 +358,23 @@
   .player-artist{
     font-style:italic; font-size:20px; color:var(--wine); margin-bottom:10px;
   }
+  .player-photo{
+    position:relative; max-width:400px; margin:14px auto 18px; padding:9px 9px 10px;
+    background:#fffaf0; border-radius:4px;
+    box-shadow:0 8px 18px rgba(80,50,20,.25), 0 0 0 1px rgba(212,175,106,.55);
+    transform:rotate(-1.2deg);
+  }
+  .player-photo::before{
+    content:""; position:absolute; top:-9px; left:50%; width:70px; height:18px; margin-left:-35px;
+    background:rgba(255,210,122,.65); transform:rotate(2deg);
+    box-shadow:0 1px 3px rgba(0,0,0,.15);
+  }
+  .player-photo img{ display:block; width:100%; height:auto; border-radius:2px; }
+  .player-photo figcaption{
+    font-family:'Cormorant Garamond',serif; font-style:italic; font-size:17px;
+    color:var(--wine); margin-top:8px; text-align:center;
+  }
+  .player-photo figcaption:empty{ display:none; }
 
   .seek-row, .vol-row{
     display:flex; align-items:center; gap:10px;
@@ -1131,6 +1148,19 @@ y del insoportable que yo soy sin ti.`,
     16: {
       type: 'juego',
       link: 'juego3.html'
+    },
+    17: {
+      type: 'cancion',
+      title: 'Hasta la muerte',
+      artist: 'Eslabon Armado',
+      audio: 'cancion4.mp3',
+      cover: 'cancion4.jpg',
+      lrc: 'cancion4.lrc',
+      foto: 'cancion4foto.png',   // la foto que se ve junto al disco (cámbiala por tu archivo)
+      fotoPie: '',                // opcional: un texto chiquito debajo de la foto
+      paragraphs: [
+        'Todos nuestros momentos quedarán en mi alma, esa manera tan suya de sonreir y reirse, que le hará siempre cosquillas a mi corazón y aunque quizá nunca me tatue, en mi corazón tenes tu nombre completo con letras tatuadas en fuego. 💗👑❤️‍🩹♾️💘'
+      ]
     }
     /* 8: { type:'cancion', title:'Nombre', artist:'Artista', audio:'cancion3.mp3', cover:'cancion3.jpg', lrc:'cancion3.lrc', paragraphs:[] },
        ... (acuérdate: pon una coma después del } del día 7 cuando agregues el 8) */
@@ -1390,6 +1420,7 @@ y del insoportable que yo soy sin ti.`,
         '<div class="vinyl-sheen"></div>' +
       '</div>' +
       '<div class="player-artist"></div>' +
+      (d.foto ? '<figure class="player-photo"><img alt=""><figcaption></figcaption></figure>' : '') +
       '<div class="seek-row">' +
         '<span class="t t-cur">0:00</span>' +
         '<input class="rng seek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Barra de tiempo">' +
@@ -1424,6 +1455,15 @@ y del insoportable que yo soy sin ti.`,
 
     if(d.cover) label.style.backgroundImage = 'url("' + d.cover + '"), radial-gradient(circle at 35% 30%, #a35fe0, #5a2d91 70%)';
     if(d.artist) artist.textContent = d.artist; else artist.remove();
+
+    /* foto opcional (campo foto:'archivo.jpg', y fotoPie:'texto' si quieres un pie de foto) */
+    const fig = wrap.querySelector('.player-photo');
+    if(fig){
+      const im = fig.querySelector('img');
+      im.addEventListener('error', () => fig.remove());   // si el archivo no está, no se ve el ícono roto
+      im.src = d.foto;
+      fig.querySelector('figcaption').textContent = d.fotoPie || '';
+    }
 
     /* ---- play / pausa ---- */
     function toggle(){
