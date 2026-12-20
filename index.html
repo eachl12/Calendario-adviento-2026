@@ -636,6 +636,87 @@
   }
   .reto-panel-msg:empty{ display:none; }
 
+  /* ===== pregunta con respuestas (carta + opciones) ===== */
+  .preg{ position:relative; text-align:center; margin:8px 0 4px; }
+  .preg-q{
+    font-family:'Cinzel',serif; font-size:14px; letter-spacing:3px; text-transform:uppercase;
+    color:var(--wine); margin:6px 0 4px;
+  }
+  .preg-btn{
+    display:block; width:100%; max-width:420px; margin:10px auto; padding:14px 18px;
+    border-radius:14px; border:2px solid var(--gold-soft);
+    background:rgba(255,250,235,.92); color:var(--wine);
+    font-family:'Cormorant Garamond',serif; font-weight:600; font-size:21px; line-height:1.3;
+    cursor:pointer;
+    transition:transform .15s ease, background .25s ease, color .25s ease, border-color .25s ease, box-shadow .25s ease;
+  }
+  .preg-btn:hover{ transform:translateY(-2px); }
+  .preg-btn:active{ transform:scale(.97); }
+  .preg-btn:focus-visible{ outline:3px solid var(--gold-soft); outline-offset:3px; }
+  .preg-btn.sel{
+    background:linear-gradient(150deg,#8a4fd1,#5a2d91); color:#fff; border-color:#5a2d91;
+    box-shadow:0 8px 16px rgba(58,28,110,.3);
+  }
+  .preg-reply{
+    max-width:440px; margin:18px auto 0; padding:20px 18px;
+    background:#fffaeb; border:1px solid var(--gold-soft); border-radius:6px;
+    box-shadow:0 8px 18px rgba(80,50,20,.16);
+    font-family:'Cormorant Garamond',serif; font-style:italic; font-weight:500;
+    font-size:22px; line-height:1.6; color:var(--ink); white-space:pre-line;
+    animation:noteIn .5s ease;
+  }
+  .preg-reply[hidden]{ display:none; }
+  .preg-hint{ font-style:italic; font-size:16px; opacity:.75; margin-top:14px; }
+
+  /* ===== arbolito de razones ===== */
+  .arbol{ text-align:center; margin:2px 0 8px; }
+  .arbol-intro{
+    font-style:italic; font-size:20px; color:var(--wine);
+    max-width:440px; margin:4px auto 10px; line-height:1.5;
+  }
+  .arbol-stage{
+    position:relative; max-width:340px; margin:0 auto; aspect-ratio:300/360;
+    container-type:inline-size;
+    background:radial-gradient(ellipse at 50% 55%, rgba(22,10,46,.9), rgba(45,20,87,.92) 70%);
+    border-radius:18px; box-shadow:0 10px 24px rgba(30,10,60,.4), inset 0 0 0 1px rgba(255,210,122,.3);
+    overflow:hidden;
+  }
+  .arbol-stage svg{ position:absolute; inset:0; width:100%; height:100%; transition:filter .8s ease; }
+  .arbol.all .arbol-stage svg{ filter:drop-shadow(0 0 14px rgba(255,210,122,.75)); }
+  .arbol-star{ transition:opacity .6s ease; opacity:.35; }
+  .arbol.all .arbol-star{ opacity:1; animation:twinkle 1.6s ease-in-out infinite; }
+  .tlight{ fill:#5b4a2a; transition:fill .4s ease, filter .4s ease; }
+  .tlight.on{ fill:#ffe9a8; filter:drop-shadow(0 0 4px #ffd27a); animation:twinkle 1.8s ease-in-out infinite; }
+  .orn{
+    position:absolute; transform:translate(-50%,-50%);
+    width:12.5%; aspect-ratio:1; border-radius:50%; border:none; padding:0; cursor:pointer;
+    background:radial-gradient(circle at 35% 30%, #d9d9e0, #6f6a80 70%);
+    color:#fff; font-family:'Cinzel',serif; font-weight:700; font-size:4.6cqw; line-height:1;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 3px 6px rgba(0,0,0,.45);
+    filter:saturate(.4) brightness(.75);
+    transition:filter .4s ease, box-shadow .4s ease, transform .2s ease;
+  }
+  .orn::before{
+    content:""; position:absolute; top:-16%; left:50%; width:28%; height:18%;
+    transform:translateX(-50%); background:#d4af6a; border-radius:2px;
+  }
+  .orn:hover{ transform:translate(-50%,-50%) scale(1.1); }
+  .orn:active{ transform:translate(-50%,-50%) scale(.94); }
+  .orn:focus-visible{ outline:3px solid var(--gold); outline-offset:3px; }
+  .orn.lit{
+    background:radial-gradient(circle at 35% 30%, #fff, var(--oc) 62%);
+    filter:none; color:rgba(58,28,110,.85);
+    box-shadow:0 0 14px 4px var(--oc), 0 3px 6px rgba(0,0,0,.35);
+    animation:ornGlow 2.2s ease-in-out infinite;
+  }
+  @keyframes ornGlow{ 0%,100%{ box-shadow:0 0 10px 3px var(--oc), 0 3px 6px rgba(0,0,0,.35); } 50%{ box-shadow:0 0 20px 7px var(--oc), 0 3px 6px rgba(0,0,0,.35); } }
+  .orn.sel{ outline:3px solid rgba(255,255,255,.85); outline-offset:3px; }
+  .arbol-count{
+    margin-top:14px; font-family:'Cinzel',serif; font-size:13px;
+    letter-spacing:3px; color:var(--wine); opacity:.85;
+  }
+
   /* ===== invitación ===== */
   .inv{ text-align:center; margin:2px 0 8px; }
   .inv-card{
@@ -881,6 +962,9 @@
     .coupon-text{ font-size:22px; }
     .coupon-text.long{ font-size:19px; }
     .reto-text{ font-size:21px; }
+    .arbol-intro{ font-size:18px; }
+    .preg-btn{ font-size:19px; padding:12px 14px; }
+    .preg-reply{ font-size:19px; }
     .reto-panel-text{ font-size:19px; }
     .reto-cd{ font-size:48px; }
     .reto-ic{ font-size:30px; }
@@ -1161,6 +1245,42 @@ y del insoportable que yo soy sin ti.`,
       paragraphs: [
         'Todos nuestros momentos quedarán en mi alma, esa manera tan suya de sonreir y reirse, que le hará siempre cosquillas a mi corazón y aunque quizá nunca me tatue, en mi corazón tenes tu nombre completo con letras tatuadas en fuego. 💗👑❤️‍🩹♾️💘'
       ]
+    },
+    18: {
+      type: 'pregunta',
+      title: 'Una pregunta 🎄',
+      paragraphs: [
+        'Mi princesita, quería preguntarle algo con mucho cariño y sin ninguna presión.',
+        'Para Navidad me encantaría poder verla aunque sea un ratito. Pero quiero que sepa que no está obligada a nada: la respuesta que usted elija, la que sea, va a estar bien para mí. Solo quería que supiera que me haría muy feliz 💜'
+      ],
+      pregunta: 'Escoja la que sienta',
+      opciones: [
+        { texto: 'Sí, me encantaría 💜', confeti: true,
+          respuesta: '¡Ay, qué felicidad, mi niña! 🥹 Me hizo el día. Mándeme una captura de esto y vamos viendo con calma el día y la hora que le quede bien a usted 💗👑' },
+        { texto: 'Quiero pensarlo 🤍',
+          respuesta: 'Claro que sí, mi niña, todo el tiempo que necesite y sin ninguna prisa. Cuando sepa, me dice, y sea lo que sea está bien 💜' },
+        { texto: 'Mejor por ahora no 🌙',
+          respuesta: 'Gracias por ser sincera conmigo, mi niña, de verdad. No pasa absolutamente nada y no cambia nada de lo que siento por usted. La quiero igual, hoy y siempre 💗' }
+      ],
+      pista: 'Puede cambiar su respuesta cuando quiera 🤍'
+    },
+    19: {
+      type: 'arbol',
+      title: 'El arbolito 🎄',
+      intro: 'Toque cada adorno para encenderlo y descubrir una razón ✨',
+      adornos: [
+        { texto: 'Te amo por linda, hermosa, chula, bella, preciosa, bonita, perfecta aunque digas que no lo sos 💗' },
+        { texto: 'Te amo por inteligente, aunque diga que no, es super pilas mi niña 👑' },
+        { texto: 'Te amo por chistosita (aunque a veces sus chistessss JAJAJAJAJAJAJ se pasan vd payasita) 💕' },
+        { texto: 'Te amo porque come comidita rica conmigo JAJAJA yy asi se siente mas especial todo 💝' },
+        { texto: 'Te amo porque una sonrisa suya me arregla el dia, la semana, el mes ❤️‍🩹' },
+        { texto: 'Te amo porque en momentos que la necesito siempre ha estado y siempre seguira siendo mi escape, mi lugar seguro 💘' },
+        { texto: 'Te amo porque sentir su piel, sus besos y abrazos se sienten en el alma y no solo fisicamente 💓' },
+        { texto: 'Te amo porque a pesar de todo, te voy a amar hasta la muerte, gracias por todo mi princesita ♾️' }
+      ],
+      lockedHint: 'Cuando encienda los 8 adornos pasa algo bonito 🎄',
+      finalTitle: 'Y el árbol brilla ✨',
+      finalTexto: 'Esas son solo 8 de las mil razones que tengo para amarla, mi princesita 💜🎄'
     }
     /* 8: { type:'cancion', title:'Nombre', artist:'Artista', audio:'cancion3.mp3', cover:'cancion3.jpg', lrc:'cancion3.lrc', paragraphs:[] },
        ... (acuérdate: pon una coma después del } del día 7 cuando agregues el 8) */
@@ -1168,7 +1288,7 @@ y del insoportable que yo soy sin ti.`,
 
   const TYPE_LABEL = {
     carta:'Carta', frase:'Frase', cancion:'Canción', voz:'Nota de voz',
-    reto:'Reto del día', vale:'Vale', juego:'Juego', raspa:'Raspa y descubre', invitacion:'Invitación', frascos:'Frascos de abrazos', pendiente:'Sorpresa'
+    reto:'Reto del día', vale:'Vale', juego:'Juego', raspa:'Raspa y descubre', invitacion:'Invitación', frascos:'Frascos de abrazos', pregunta:'Una pregunta', arbol:'El arbolito', pendiente:'Sorpresa'
   };
 
   /* =====================================================
@@ -1239,6 +1359,26 @@ y del insoportable que yo soy sin ti.`,
   function saveFrascos(n, arr){
     frascosDone[n] = arr;
     try{ localStorage.setItem('adviento_frascos', JSON.stringify(frascosDone)); }catch(e){}
+  }
+  let pregDone = {};
+  try{ pregDone = JSON.parse(localStorage.getItem('adviento_preg') || '{}'); }catch(e){ pregDone = {}; }
+  if(new URLSearchParams(location.search).get('reiniciar')){
+    pregDone = {};
+    try{ localStorage.removeItem('adviento_preg'); }catch(e){}
+  }
+  function savePreg(n, i){
+    pregDone[n] = i;
+    try{ localStorage.setItem('adviento_preg', JSON.stringify(pregDone)); }catch(e){}
+  }
+  let arbolDone = {};
+  try{ arbolDone = JSON.parse(localStorage.getItem('adviento_arbol') || '{}'); }catch(e){ arbolDone = {}; }
+  if(new URLSearchParams(location.search).get('reiniciar')){
+    arbolDone = {};
+    try{ localStorage.removeItem('adviento_arbol'); }catch(e){}
+  }
+  function saveArbol(n, arr){
+    arbolDone[n] = arr;
+    try{ localStorage.setItem('adviento_arbol', JSON.stringify(arbolDone)); }catch(e){}
   }
   function saveReto(n, arr){
     retoDone[n] = arr;
@@ -2262,6 +2402,179 @@ y del insoportable que yo soy sin ti.`,
   }
 
   /* =====================================================
+     PREGUNTA CON RESPUESTAS (debajo de una carta corta)
+  ===================================================== */
+  function buildPregunta(n, d){
+    const opts = d.opciones || [];
+    const wrap = document.createElement('div');
+    wrap.className = 'preg';
+    wrap.innerHTML =
+      (d.pregunta ? '<div class="preg-q"></div>' : '') +
+      '<div class="preg-list"></div>' +
+      '<div class="preg-reply" hidden></div>' +
+      (d.pista ? '<div class="preg-hint"></div>' : '');
+    if(d.pregunta) wrap.querySelector('.preg-q').textContent = d.pregunta;
+    if(d.pista) wrap.querySelector('.preg-hint').textContent = d.pista;
+    const list = wrap.querySelector('.preg-list');
+    const reply = wrap.querySelector('.preg-reply');
+    const btns = [];
+
+    function show(i, fromClick){
+      btns.forEach((b, j) => {
+        b.classList.toggle('sel', j === i);
+        b.setAttribute('aria-pressed', j === i ? 'true' : 'false');
+      });
+      const o = opts[i];
+      reply.hidden = false;
+      reply.style.animation = 'none'; void reply.offsetWidth; reply.style.animation = '';
+      reply.textContent = o.respuesta || '';
+      if(fromClick){
+        if(o.confeti) confetti(wrap, ['💜','✨','💗','👑','🎄','🎁']);
+        setTimeout(() => { try{ reply.scrollIntoView({ behavior:'smooth', block:'nearest' }); }catch(e){} }, 80);
+      }
+    }
+
+    opts.forEach((o, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'preg-btn';
+      b.textContent = o.texto || '';
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => {
+        savePreg(n, i);
+        show(i, true);
+      });
+      list.appendChild(b);
+      btns.push(b);
+    });
+
+    const prev = pregDone[n];
+    if(typeof prev === 'number' && opts[prev]) show(prev, false);
+    return wrap;
+  }
+
+  /* =====================================================
+     ARBOLITO DE RAZONES (adornos que se encienden al tocarlos)
+  ===================================================== */
+  const TREE_POS = [            // posición de cada adorno, en un lienzo de 300 x 360
+    [150, 92],
+    [118,152], [182,152],
+    [112,218], [188,218],
+    [88,266],  [150,266], [212,266]
+  ];
+  const TREE_LIGHTS = [
+    [138,48],[163,62],[128,92],[172,100],
+    [128,118],[172,125],[140,172],[160,185],[105,185],[200,180],
+    [95,240],[150,236],[205,240],[75,278],[130,285],[172,285],[225,276]
+  ];
+  const ORN_COLORS = ['#ff6b8b','#ffd27a','#8fb8ff','#c9b3ff','#ff9fc8','#9be0b4','#ffb066','#ff8a80'];
+
+  function buildArbol(n, d){
+    const orns = d.adornos || [];
+    const wrap = document.createElement('div');
+    wrap.className = 'arbol';
+    wrap.innerHTML =
+      '<div class="arbol-intro"></div>' +
+      '<div class="arbol-stage">' +
+        '<svg viewBox="0 0 300 360" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+          '<defs>' +
+            '<linearGradient id="tg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f9a68"/><stop offset="1" stop-color="#1c6b47"/></linearGradient>' +
+            '<linearGradient id="tg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a8a5c"/><stop offset="1" stop-color="#185d3d"/></linearGradient>' +
+            '<linearGradient id="tg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#257a52"/><stop offset="1" stop-color="#134f35"/></linearGradient>' +
+          '</defs>' +
+          '<rect x="132" y="284" width="36" height="46" rx="3" fill="#6b4a2b"/>' +
+          '<polygon points="150,130 40,292 260,292" fill="url(#tg3)" stroke="rgba(255,255,255,.12)" stroke-width="1.5"/>' +
+          '<polygon points="150,70 68,204 232,204" fill="url(#tg2)" stroke="rgba(255,255,255,.12)" stroke-width="1.5"/>' +
+          '<polygon points="150,22 92,124 208,124" fill="url(#tg1)" stroke="rgba(255,255,255,.12)" stroke-width="1.5"/>' +
+          '<g class="tlights"></g>' +
+          '<text class="arbol-star" x="150" y="26" text-anchor="middle" font-size="30">⭐</text>' +
+        '</svg>' +
+      '</div>' +
+      '<div class="frasco-note empty"><div class="frasco-note-text">Toca un adorno para encenderlo 👆</div></div>' +
+      '<div class="arbol-count"></div>' +
+      '<div class="frasco-final"></div>';
+    wrap.querySelector('.arbol-intro').textContent = d.intro || '';
+    const stage = wrap.querySelector('.arbol-stage');
+    const lightsG = wrap.querySelector('.tlights');
+    let note = wrap.querySelector('.frasco-note');
+    const count = wrap.querySelector('.arbol-count');
+    const finalEl = wrap.querySelector('.frasco-final');
+
+    const NS = 'http://www.w3.org/2000/svg';
+    const lights = TREE_LIGHTS.map(p => {
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', p[0]); c.setAttribute('cy', p[1]); c.setAttribute('r', 3.6);
+      c.setAttribute('class', 'tlight');
+      c.style.animationDelay = (-Math.random()*2) + 's';
+      lightsG.appendChild(c);
+      return c;
+    });
+
+    const saved = Array.isArray(arbolDone[n]) ? arbolDone[n] : [];
+    const lit = orns.map((_, i) => !!saved[i]);
+    const btns = [];
+    let wasAll = orns.length > 0 && lit.every(Boolean);
+
+    function update(fromClick){
+      const k = lit.filter(Boolean).length;
+      count.textContent = k + ' de ' + orns.length + ' encendidos 💜';
+      const nOn = orns.length ? Math.round(k / orns.length * lights.length) : 0;
+      lights.forEach((c, i) => c.classList.toggle('on', i < nOn));
+      const all = orns.length > 0 && k === orns.length;
+      wrap.classList.toggle('all', all);
+
+      finalEl.innerHTML = '<div class="frasco-final-title"></div><div class="frasco-final-text"></div>';
+      const ft = finalEl.querySelector('.frasco-final-title'), fx = finalEl.querySelector('.frasco-final-text');
+      if(all){
+        finalEl.className = 'frasco-final open';
+        ft.textContent = d.finalTitle || 'Y el árbol brilla ✨';
+        fx.textContent = d.finalTexto || '';
+        if(fromClick && !wasAll){
+          finalEl.classList.add('pop');
+          confetti(finalEl, ['💜','✨','💗','👑','🎄','🎁']);
+          setTimeout(() => { try{ finalEl.scrollIntoView({ behavior:'smooth', block:'nearest' }); }catch(e){} }, 900);
+        }
+      }else{
+        finalEl.className = 'frasco-final locked';
+        ft.remove();
+        fx.textContent = d.lockedHint || 'Enciende todos los adornos y pasa algo bonito 🎄';
+      }
+      wasAll = all;
+    }
+
+    orns.forEach((o, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'orn' + (lit[i] ? ' lit' : '');
+      const pos = TREE_POS[i % TREE_POS.length];
+      b.style.left = (pos[0] / 300 * 100) + '%';
+      b.style.top  = (pos[1] / 360 * 100) + '%';
+      b.style.setProperty('--oc', o.color || ORN_COLORS[i % ORN_COLORS.length]);
+      b.textContent = String(i + 1);
+      b.setAttribute('aria-label', 'Adorno ' + (i + 1));
+      b.addEventListener('click', () => {
+        btns.forEach(x => x.classList.remove('sel'));
+        b.classList.add('sel', 'lit');
+        if(!lit[i]){ lit[i] = true; saveArbol(n, lit.slice()); }
+        update(true);
+        const fresh = document.createElement('div');
+        fresh.className = 'frasco-note';
+        fresh.innerHTML = '<div class="frasco-note-title"></div><div class="frasco-note-text"></div>';
+        fresh.querySelector('.frasco-note-title').textContent = (o.titulo || ('Adorno ' + (i + 1)));
+        fresh.querySelector('.frasco-note-text').textContent = o.texto || '';
+        note.replaceWith(fresh);
+        note = fresh;
+        confetti(stage, ['💜','✨','💗']);
+        setTimeout(() => { try{ fresh.scrollIntoView({ behavior:'smooth', block:'nearest' }); }catch(e){} }, 60);
+      });
+      stage.appendChild(b);
+      btns.push(b);
+    });
+    update(false);
+    return wrap;
+  }
+
+  /* =====================================================
      FRASE: cita (líneas doradas) + tu mensaje al final
   ===================================================== */
   function renderFrase(box, paras){
@@ -2327,6 +2640,8 @@ y del insoportable que yo soy sin ti.`,
       cardMedia.appendChild(buildInvitacion(n, d));
     }else if(d.type === 'frascos'){
       cardMedia.appendChild(buildFrascos(n, d));
+    }else if(d.type === 'arbol'){
+      cardMedia.appendChild(buildArbol(n, d));
     }else if(d.type === 'voz' && d.audio){
       cardMedia.appendChild(buildVoz(d));
     }else if(d.type === 'reto' && d.steps){
@@ -2375,6 +2690,8 @@ y del insoportable que yo soy sin ti.`,
         cardExtra.appendChild(note);
       }
     }
+
+    if(d.type === 'pregunta') cardExtra.appendChild(buildPregunta(n, d));
 
     markSeen(n);
     refresh();
