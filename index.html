@@ -717,6 +717,40 @@
     letter-spacing:3px; color:var(--wine); opacity:.85;
   }
 
+  /* ===== lista de deseos ===== */
+  .deseos{ text-align:center; margin:2px 0 8px; }
+  .deseos-intro{
+    font-style:italic; font-size:20px; color:var(--wine);
+    max-width:440px; margin:4px auto 12px; line-height:1.5;
+  }
+  .deseo{
+    display:flex; gap:12px; align-items:flex-start; text-align:left;
+    max-width:440px; margin:12px auto; padding:14px 14px 12px;
+    background:#fffaeb; border:1px solid var(--gold-soft); border-radius:12px;
+    box-shadow:0 6px 14px rgba(80,50,20,.12);
+    transition:box-shadow .3s ease, border-color .3s ease;
+  }
+  .deseo.on{ border-color:#e0a82e; box-shadow:0 6px 16px rgba(224,168,46,.28); }
+  .deseo-star{
+    font-size:30px; line-height:1; flex-shrink:0; margin-top:2px;
+    opacity:.35; filter:grayscale(1); transition:opacity .4s ease, filter .4s ease, transform .4s ease;
+  }
+  .deseo.on .deseo-star{ opacity:1; filter:none; transform:scale(1.1); animation:twinkle 2.2s ease-in-out infinite; }
+  .deseo-main{ flex:1; min-width:0; }
+  .deseo-lb{
+    font-family:'Cinzel',serif; font-size:12px; letter-spacing:3px; text-transform:uppercase; color:var(--wine);
+  }
+  .deseo textarea{
+    display:block; width:100%; min-height:58px; margin-top:6px; padding:4px 0;
+    border:none; border-bottom:1px dashed rgba(122,90,48,.45); outline:none; resize:none;
+    background:transparent; color:var(--ink);
+    font-family:'Cormorant Garamond',serif; font-style:italic; font-weight:600; font-size:20px; line-height:1.4;
+  }
+  .deseo textarea:focus{ border-bottom-color:#e0a82e; }
+  .deseo textarea::placeholder{ color:rgba(58,47,34,.4); font-weight:500; }
+  .deseos-actions{ margin-top:16px; }
+  .deseos-msg{ font-style:italic; font-size:18px; color:var(--wine); margin-top:10px; min-height:1.4em; }
+
   /* ===== invitación ===== */
   .inv{ text-align:center; margin:2px 0 8px; }
   .inv-card{
@@ -962,6 +996,7 @@
     .coupon-text{ font-size:22px; }
     .coupon-text.long{ font-size:19px; }
     .reto-text{ font-size:21px; }
+    .deseos-intro{ font-size:18px; }
     .arbol-intro{ font-size:18px; }
     .preg-btn{ font-size:19px; padding:12px 14px; }
     .preg-reply{ font-size:19px; }
@@ -1292,6 +1327,24 @@ y del insoportable que yo soy sin ti.`,
       paragraphs: [
         'Quiero quedarme contigo de aquí hasta el fin. 💗👑♾️'
       ]
+    },
+    21: {
+      type: 'voz',
+      title: 'Otra notita de voz 🎧',
+      audio: 'audio2.mp3',
+      hint: 'Otra para usted, mi niña. Póngase audífonos y dele play 💜',
+      endNote: 'Te amo mucho, mi princesita 💗♾️'
+    },
+    22: {
+      type: 'deseos',
+      title: 'Lista de deseos ⭐',
+      intro: 'Escriba 3 deseos para el año que viene. Pueden ser grandes, chiquitos, de los dos o solo suyos 💫',
+      total: 3,
+      placeholders: ['Mi primer deseo…', 'Mi segundo deseo…', 'Mi tercer deseo…'],
+      saveLabel: 'Guardar mis deseos ⭐',
+      lockedHint: 'Escriba los 3 deseos y guárdelos, y pasa algo bonito ⭐',
+      finalTitle: 'Deseos guardados ⭐',
+      doneNote: 'Gracias por contármelos, mi niña. Si quiere, mándeme una captura, que quiero conocer cada uno 💜'
     }
     /* 8: { type:'cancion', title:'Nombre', artist:'Artista', audio:'cancion3.mp3', cover:'cancion3.jpg', lrc:'cancion3.lrc', paragraphs:[] },
        ... (acuérdate: pon una coma después del } del día 7 cuando agregues el 8) */
@@ -1299,7 +1352,7 @@ y del insoportable que yo soy sin ti.`,
 
   const TYPE_LABEL = {
     carta:'Carta', frase:'Frase', cancion:'Canción', voz:'Nota de voz',
-    reto:'Reto del día', vale:'Vale', juego:'Juego', raspa:'Raspa y descubre', invitacion:'Invitación', frascos:'Frascos de abrazos', pregunta:'Una pregunta', arbol:'El arbolito', pendiente:'Sorpresa'
+    reto:'Reto del día', vale:'Vale', juego:'Juego', raspa:'Raspa y descubre', invitacion:'Invitación', frascos:'Frascos de abrazos', pregunta:'Una pregunta', arbol:'El arbolito', deseos:'Lista de deseos', pendiente:'Sorpresa'
   };
 
   /* =====================================================
@@ -1390,6 +1443,16 @@ y del insoportable que yo soy sin ti.`,
   function saveArbol(n, arr){
     arbolDone[n] = arr;
     try{ localStorage.setItem('adviento_arbol', JSON.stringify(arbolDone)); }catch(e){}
+  }
+  let deseosDone = {};
+  try{ deseosDone = JSON.parse(localStorage.getItem('adviento_deseos') || '{}'); }catch(e){ deseosDone = {}; }
+  if(new URLSearchParams(location.search).get('reiniciar')){
+    deseosDone = {};
+    try{ localStorage.removeItem('adviento_deseos'); }catch(e){}
+  }
+  function saveDeseos(n, obj){
+    deseosDone[n] = obj;
+    try{ localStorage.setItem('adviento_deseos', JSON.stringify(deseosDone)); }catch(e){}
   }
   function saveReto(n, arr){
     retoDone[n] = arr;
@@ -2586,6 +2649,95 @@ y del insoportable que yo soy sin ti.`,
   }
 
   /* =====================================================
+     LISTA DE DESEOS (ella escribe, se guarda en su navegador)
+  ===================================================== */
+  function buildDeseos(n, d){
+    const total = d.total || 3;
+    const wrap = document.createElement('div');
+    wrap.className = 'deseos';
+    wrap.innerHTML =
+      '<div class="deseos-intro"></div>' +
+      '<div class="deseos-list"></div>' +
+      '<div class="deseos-count reto-count"></div>' +
+      '<div class="deseos-actions"><button class="rbtn" type="button"></button></div>' +
+      '<div class="deseos-msg"></div>' +
+      '<div class="frasco-final"></div>';
+    wrap.querySelector('.deseos-intro').textContent = d.intro || '';
+    const listEl = wrap.querySelector('.deseos-list');
+    const count = wrap.querySelector('.deseos-count');
+    const btn = wrap.querySelector('.rbtn');
+    const msg = wrap.querySelector('.deseos-msg');
+    const finalEl = wrap.querySelector('.frasco-final');
+    btn.textContent = d.saveLabel || 'Guardar mis deseos ⭐';
+
+    const st = deseosDone[n] || {};
+    const vals = [];
+    for(let i=0;i<total;i++) vals.push(Array.isArray(st.vals) && typeof st.vals[i] === 'string' ? st.vals[i] : '');
+    let saved = !!st.saved;
+    const cards = [], areas = [];
+
+    const filled = () => vals.filter(v => v.trim()).length;
+    function persist(){ saveDeseos(n, { vals: vals.slice(), saved }); }
+
+    function paint(fromSave){
+      const k = filled();
+      cards.forEach((c, i) => c.classList.toggle('on', !!vals[i].trim()));
+      count.textContent = k + ' de ' + total + ' escritos ⭐';
+      const all = k === total;
+      finalEl.innerHTML = '<div class="frasco-final-title"></div><div class="frasco-final-text"></div>';
+      const ft = finalEl.querySelector('.frasco-final-title'), fx = finalEl.querySelector('.frasco-final-text');
+      if(all && saved){
+        finalEl.className = 'frasco-final open';
+        ft.textContent = d.finalTitle || 'Deseos guardados ⭐';
+        fx.textContent = d.doneNote || '';
+        if(fromSave){
+          finalEl.classList.add('pop');
+          confetti(finalEl, ['⭐','✨','💜','💗','🎄']);
+          setTimeout(() => { try{ finalEl.scrollIntoView({ behavior:'smooth', block:'nearest' }); }catch(e){} }, 700);
+        }
+      }else{
+        finalEl.className = 'frasco-final locked';
+        ft.remove();
+        fx.textContent = d.lockedHint || 'Escriba los ' + total + ' deseos y guárdelos, y pasa algo bonito ⭐';
+      }
+    }
+
+    for(let i=0;i<total;i++){
+      const c = document.createElement('div');
+      c.className = 'deseo';
+      c.innerHTML = '<div class="deseo-star" aria-hidden="true">⭐</div>' +
+        '<div class="deseo-main"><div class="deseo-lb"></div><textarea rows="2" maxlength="200"></textarea></div>';
+      c.querySelector('.deseo-lb').textContent = 'Deseo ' + (i + 1);
+      const ta = c.querySelector('textarea');
+      ta.placeholder = (d.placeholders && d.placeholders[i]) || d.placeholder || 'Escriba aquí su deseo…';
+      ta.setAttribute('aria-label', 'Deseo ' + (i + 1));
+      ta.value = vals[i];
+      ta.addEventListener('input', () => {
+        vals[i] = ta.value;
+        saved = false;          /* si cambia algo, hay que volver a guardar */
+        persist();
+        msg.textContent = '';
+        paint(false);
+      });
+      listEl.appendChild(c);
+      cards.push(c); areas.push(ta);
+    }
+
+    btn.addEventListener('click', () => {
+      const k = filled();
+      if(k === 0){ msg.textContent = 'Escriba al menos un deseo para guardar 💜'; return; }
+      saved = true; persist();
+      if(k === total){ msg.textContent = ''; paint(true); }
+      else{
+        msg.textContent = 'Guardado ✓ Le faltan ' + (total - k) + ' (puede volver cuando quiera) 💜';
+        paint(false);
+      }
+    });
+    paint(false);
+    return wrap;
+  }
+
+  /* =====================================================
      FRASE: cita (líneas doradas) + tu mensaje al final
   ===================================================== */
   function renderFrase(box, paras){
@@ -2653,6 +2805,8 @@ y del insoportable que yo soy sin ti.`,
       cardMedia.appendChild(buildFrascos(n, d));
     }else if(d.type === 'arbol'){
       cardMedia.appendChild(buildArbol(n, d));
+    }else if(d.type === 'deseos'){
+      cardMedia.appendChild(buildDeseos(n, d));
     }else if(d.type === 'voz' && d.audio){
       cardMedia.appendChild(buildVoz(d));
     }else if(d.type === 'reto' && d.steps){
