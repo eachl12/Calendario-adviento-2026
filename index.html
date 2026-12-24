@@ -751,6 +751,75 @@
   .deseos-actions{ margin-top:16px; }
   .deseos-msg{ font-style:italic; font-size:18px; color:var(--wine); margin-top:10px; min-height:1.4em; }
 
+  /* ===== regalo final ===== */
+  .regalo{ text-align:center; margin:2px 0 8px; }
+  .rg-stage{
+    position:relative; width:230px; height:250px; margin:12px auto 0; cursor:pointer;
+    -webkit-user-select:none; user-select:none; outline:none;
+    animation:rgWobble 2.6s ease-in-out infinite;
+    transition:height .6s ease, opacity .6s ease, margin .6s ease;
+  }
+  .rg-stage:focus-visible .rg-body{ outline:3px solid var(--gold-soft); outline-offset:4px; }
+  @keyframes rgWobble{
+    0%,100%{ transform:rotate(0deg); } 20%{ transform:rotate(-2.5deg); }
+    40%{ transform:rotate(2.5deg); } 60%{ transform:rotate(-1.5deg); } 80%{ transform:rotate(1deg); }
+  }
+  .rg-stage.open{ animation:none; }
+  .rg-stage.done{ height:0; opacity:0; margin:0 auto; overflow:hidden; pointer-events:none; }
+  .rg-body{
+    position:absolute; left:16px; right:16px; bottom:0; height:150px;
+    border-radius:6px 6px 14px 14px;
+    background:linear-gradient(150deg,#8a4fd1,#5a2d91);
+    box-shadow:0 14px 26px rgba(30,10,60,.4), inset 0 0 0 1px rgba(255,255,255,.18);
+  }
+  .rg-body::before,.rg-lid::before{
+    content:""; position:absolute; left:50%; top:0; bottom:0; width:34px; transform:translateX(-50%);
+    background:linear-gradient(90deg,#f3b94d,#ffe08e 50%,#f3b94d);
+  }
+  .rg-lid{
+    position:absolute; left:6px; right:6px; bottom:140px; height:54px; border-radius:8px;
+    background:linear-gradient(150deg,#a35fe0,#6a35a8);
+    box-shadow:0 6px 12px rgba(30,10,60,.35), inset 0 0 0 1px rgba(255,255,255,.2);
+    transform-origin:left bottom;
+    transition:transform .9s cubic-bezier(.3,.7,.3,1.2), opacity .9s ease;
+  }
+  .rg-bow{
+    position:absolute; left:50%; top:-40px; width:100px; transform:translateX(-50%); z-index:2;
+    color:#ffd27a; filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));
+  }
+  .rg-bow svg{ display:block; width:100%; height:auto; overflow:visible; }
+  .rg-stage.open .rg-lid{ transform:translate(46px,-130px) rotate(26deg); opacity:0; }
+  .rg-glow{
+    position:absolute; left:50%; bottom:110px; width:14px; height:14px; margin-left:-7px; border-radius:50%;
+    background:radial-gradient(circle,#fff8d6,rgba(255,210,122,0) 70%);
+    opacity:0; pointer-events:none;
+  }
+  .rg-stage.open .rg-glow{ animation:rgBurst 1.3s ease-out forwards; }
+  @keyframes rgBurst{ 0%{ transform:scale(1); opacity:1; } 100%{ transform:scale(34); opacity:0; } }
+  .rg-hint{ font-style:italic; font-size:20px; color:var(--wine); margin-top:14px; transition:opacity .4s ease; }
+  .rg-hint.gone{ opacity:0; height:0; margin:0; overflow:hidden; }
+  .rg-content[hidden]{ display:none; }
+  .rg-content > *{ opacity:0; animation:fraseIn .9s ease forwards; animation-delay:calc(var(--i, 0) * .4s); }
+  .rg-content.instant > *{ animation:none; opacity:1; }
+  .rg-title{
+    font-family:'Cinzel',serif; font-weight:600; font-size:26px; line-height:1.3; letter-spacing:1px;
+    color:var(--wine); margin:4px 0 6px;
+  }
+  .rg-msg{ text-align:left; margin-top:10px; }
+  .rg-song-title{
+    font-family:'Cinzel',serif; font-size:14px; letter-spacing:3px; text-transform:uppercase;
+    color:var(--wine); margin:26px 0 6px;
+  }
+  .rg-song-name{
+    font-family:'Cormorant Garamond',serif; font-style:italic; font-weight:600; font-size:22px;
+    color:var(--ink); margin-bottom:4px;
+  }
+  .rg-song-name:empty{ display:none; }
+  .rg-song-text{
+    font-family:'Cormorant Garamond',serif; font-style:italic; font-weight:600; font-size:22px;
+    line-height:1.5; color:var(--wine); max-width:420px; margin:14px auto 0;
+  }
+
   /* ===== invitación ===== */
   .inv{ text-align:center; margin:2px 0 8px; }
   .inv-card{
@@ -996,6 +1065,9 @@
     .coupon-text{ font-size:22px; }
     .coupon-text.long{ font-size:19px; }
     .reto-text{ font-size:21px; }
+    .rg-title{ font-size:22px; }
+    .rg-hint{ font-size:18px; }
+    .rg-song-text{ font-size:19px; }
     .deseos-intro{ font-size:18px; }
     .arbol-intro{ font-size:18px; }
     .preg-btn{ font-size:19px; padding:12px 14px; }
@@ -1008,6 +1080,7 @@
     .coupon{ padding:28px 18px 26px; }
   }
   @media (prefers-reduced-motion:reduce){
+    .rg-stage{ animation:none !important; }
     .voz-star,.voz-blob,.vbar,.voz-btn-wrap::before,.voz-btn-wrap::after{ animation:none !important; }
     .star,.flake,.gift.today{ animation:none !important; }
     .frase-mark,.frase-quote,.frase-orn,.frase-main{ animation:none !important; opacity:1; }
@@ -1350,6 +1423,38 @@ y del insoportable que yo soy sin ti.`,
       type: 'raspa',
       title: 'Un cupón para el cine 🍿',
       coupon: 'Vale de cine 🎬\n\nPara invitarla a ver El exorcista mártires, pero también es canjeable para ver alguna otra película, por ejemplo si quiere ver Doomsday yo la llevo, yo la invito a verla, mi niña linda JKAJAKJAKJA El cupón es general para poder llevarla al cine 💗👑💘🙈♾️'
+    },
+    24: {
+      type: 'carta',
+      title: 'Feliz navidad mi princesita 💌❤️‍🩹',
+      paragraphs: [
+        // ===== AQUÍ VA TU CARTA =====
+        // Cada texto entre comillas es un párrafo. Pon una coma al final de cada uno (menos el último).
+        // Puedes usar comillas simples ' ' o comillas invertidas ` ` si el texto tiene apóstrofes o comillas.
+        'Esta carta se está escribiendo con mucho cariño 💜'
+      ]
+    },
+    25: {
+      type: 'regalo',
+      title: 'Su regalo final 🎁',
+      hint: 'Toque el regalo para abrirlo 🎁',
+      titulo: '¡Feliz Navidad, mi princesita! 🎄',
+      foto: 'navidad.jpg',      // la foto que sale al abrir el regalo (si no existe el archivo, simplemente no se ve)
+      fotoPie: '',              // opcional: texto chiquito debajo de la foto
+      mensaje: [
+        // ===== AQUÍ VA TU MENSAJE DE NAVIDAD =====
+        // Cada texto entre comillas es un párrafo. Una coma al final de cada uno (menos el último).
+        'Feliz Navidad, mi niña 💜'
+      ],
+      cancionTitulo: 'Y para cerrar, nuestra canción 🎵',
+      cancion: {                // si no quieres canción, borra todo este bloque "cancion"
+        title: 'Amarte a la antigua',
+        artist: 'Eslabon Armado',
+        texto: 'Espero que mi deseo de navidad se pueda cumplir 💗👑💘♾️❤️‍🩹❤️‍🩹',   // sale debajo del disco
+        audio: 'cancion6.mp3',
+        cover: 'cancion6.jpg',
+        lrc: 'cancion6.lrc'
+      }
     }
     /* 8: { type:'cancion', title:'Nombre', artist:'Artista', audio:'cancion3.mp3', cover:'cancion3.jpg', lrc:'cancion3.lrc', paragraphs:[] },
        ... (acuérdate: pon una coma después del } del día 7 cuando agregues el 8) */
@@ -1357,7 +1462,7 @@ y del insoportable que yo soy sin ti.`,
 
   const TYPE_LABEL = {
     carta:'Carta', frase:'Frase', cancion:'Canción', voz:'Nota de voz',
-    reto:'Reto del día', vale:'Vale', juego:'Juego', raspa:'Raspa y descubre', invitacion:'Invitación', frascos:'Frascos de abrazos', pregunta:'Una pregunta', arbol:'El arbolito', deseos:'Lista de deseos', pendiente:'Sorpresa'
+    reto:'Reto del día', vale:'Vale', juego:'Juego', raspa:'Raspa y descubre', invitacion:'Invitación', frascos:'Frascos de abrazos', pregunta:'Una pregunta', arbol:'El arbolito', deseos:'Lista de deseos', regalo:'Regalo final', pendiente:'Sorpresa'
   };
 
   /* =====================================================
@@ -1458,6 +1563,16 @@ y del insoportable que yo soy sin ti.`,
   function saveDeseos(n, obj){
     deseosDone[n] = obj;
     try{ localStorage.setItem('adviento_deseos', JSON.stringify(deseosDone)); }catch(e){}
+  }
+  let regaloDone = {};
+  try{ regaloDone = JSON.parse(localStorage.getItem('adviento_regalo') || '{}'); }catch(e){ regaloDone = {}; }
+  if(new URLSearchParams(location.search).get('reiniciar')){
+    regaloDone = {};
+    try{ localStorage.removeItem('adviento_regalo'); }catch(e){}
+  }
+  function markRegalo(n){
+    regaloDone[n] = true;
+    try{ localStorage.setItem('adviento_regalo', JSON.stringify(regaloDone)); }catch(e){}
   }
   function saveReto(n, arr){
     retoDone[n] = arr;
@@ -2743,6 +2858,109 @@ y del insoportable que yo soy sin ti.`,
   }
 
   /* =====================================================
+     REGALO FINAL (caja que se abre: foto, mensaje y canción)
+  ===================================================== */
+  const REGALO_BOW = '<svg viewBox="0 0 100 58" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    '<g fill="currentColor"><path d="M50,42 C32,58 3,54 4,28 C5,6 34,2 50,42 Z"/><path d="M50,42 C68,58 97,54 96,28 C95,6 66,2 50,42 Z"/></g>' +
+    '<g fill="rgba(0,0,0,.2)"><path d="M46,38 C34,48 16,46 16,30 C17,17 34,14 46,38 Z"/><path d="M54,38 C66,48 84,46 84,30 C83,17 66,14 54,38 Z"/></g>' +
+    '<circle cx="50" cy="40" r="9" fill="currentColor" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/></svg>';
+
+  function buildRegalo(n, d){
+    const wrap = document.createElement('div');
+    wrap.className = 'regalo';
+    wrap.innerHTML =
+      '<div class="rg-stage" role="button" tabindex="0" aria-label="Abrir el regalo">' +
+        '<div class="rg-body"></div>' +
+        '<div class="rg-lid"><div class="rg-bow">' + REGALO_BOW + '</div></div>' +
+        '<div class="rg-glow"></div>' +
+      '</div>' +
+      '<div class="rg-hint"></div>' +
+      '<div class="rg-content" hidden></div>';
+    const stage = wrap.querySelector('.rg-stage');
+    const hint = wrap.querySelector('.rg-hint');
+    const content = wrap.querySelector('.rg-content');
+    hint.textContent = d.hint || 'Toque el regalo para abrirlo 🎁';
+
+    function fill(){
+      let i = 0;
+      const add = el => { el.style.setProperty('--i', i++); content.appendChild(el); };
+
+      const t = document.createElement('div');
+      t.className = 'rg-title';
+      t.textContent = d.titulo || '¡Feliz Navidad, mi princesita! 🎄';
+      add(t);
+
+      if(d.foto){
+        const fig = document.createElement('figure');
+        fig.className = 'player-photo';
+        fig.innerHTML = '<img alt=""><figcaption></figcaption>';
+        const im = fig.querySelector('img');
+        im.addEventListener('error', () => fig.remove());
+        im.src = d.foto;
+        fig.querySelector('figcaption').textContent = d.fotoPie || '';
+        add(fig);
+      }
+
+      const msg = document.createElement('div');
+      msg.className = 'rg-msg card-text';
+      (d.mensaje || []).forEach(txt => {
+        const p = document.createElement('p');
+        p.textContent = txt;
+        msg.appendChild(p);
+      });
+      add(msg);
+
+      const c = d.cancion;
+      if(c && c.audio){
+        const h = document.createElement('div');
+        h.className = 'rg-song-title';
+        h.textContent = d.cancionTitulo || 'Y para cerrar, nuestra canción 🎵';
+        add(h);
+        const nm = document.createElement('div');
+        nm.className = 'rg-song-name';
+        nm.textContent = c.title || '';
+        add(nm);
+        const pl = document.createElement('div');
+        pl.appendChild(c.cover ? buildPlayer(c) : (function(){
+          const a = document.createElement('audio'); a.controls = true; a.preload = 'none'; a.src = c.audio;
+          a.style.width = '100%'; return a; })());
+        add(pl);
+        if(c.texto){
+          const tx = document.createElement('div');
+          tx.className = 'rg-song-text';
+          tx.textContent = c.texto;
+          add(tx);
+        }
+      }
+    }
+
+    function reveal(instant){
+      stage.classList.add('done');
+      hint.classList.add('gone');
+      content.hidden = false;
+      if(instant) content.classList.add('instant');
+      fill();
+    }
+
+    function openGift(){
+      if(stage.classList.contains('open')) return;
+      stage.classList.add('open');
+      markRegalo(n);
+      confetti(stage, ['🎁','✨','💜','💗','👑','🎄','⭐']);
+      setTimeout(() => {
+        reveal(false);
+        const body = overlay.querySelector('.card-body');
+        if(body) body.scrollTo({ top: 0, behavior:'smooth' });
+      }, 1100);
+    }
+    stage.addEventListener('click', openGift);
+    stage.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openGift(); } });
+
+    if(regaloDone[n]) reveal(true);
+    return wrap;
+  }
+
+  /* =====================================================
      FRASE: cita (líneas doradas) + tu mensaje al final
   ===================================================== */
   function renderFrase(box, paras){
@@ -2812,6 +3030,8 @@ y del insoportable que yo soy sin ti.`,
       cardMedia.appendChild(buildArbol(n, d));
     }else if(d.type === 'deseos'){
       cardMedia.appendChild(buildDeseos(n, d));
+    }else if(d.type === 'regalo'){
+      cardMedia.appendChild(buildRegalo(n, d));
     }else if(d.type === 'voz' && d.audio){
       cardMedia.appendChild(buildVoz(d));
     }else if(d.type === 'reto' && d.steps){
